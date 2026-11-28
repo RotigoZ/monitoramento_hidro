@@ -10,7 +10,7 @@ class NotificacaoService {
       const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
       const initSettings = InitializationSettings(android: androidSettings);
 
-      await _notificationsPlugin.initialize(initSettings);
+      await _notificationsPlugin.initialize(settings: initSettings);
     } catch (_) {}
   }
 
@@ -28,10 +28,10 @@ class NotificacaoService {
       const notificationDetails = NotificationDetails(android: androidDetails);
 
       await _notificationsPlugin.show(
-        101,
-        '🚨 ALERTA DE TESTE - Defesa Civil RS',
-        'Demonstração de recebimento de notificação de emergência: Elevação do Nível do Rio com Risco de Alagamento.',
-        notificationDetails,
+        id: 101,
+        title: '🚨 ALERTA DE TESTE - Defesa Civil RS',
+        body: 'Demonstração de recebimento de notificação de emergência: Elevação do Nível do Rio com Risco de Alagamento.',
+        notificationDetails: notificationDetails,
       );
     } catch (_) {}
   }
