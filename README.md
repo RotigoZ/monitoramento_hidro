@@ -30,8 +30,9 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
 - **Chips de Filtro Rápido no Mapa:** Permite filtrar instantaneamente entre *Todas*, *Críticas*, *Atenção* e *Normalidade*.
 - **Modal ao Tocar (*Bottom Sheet*):** Exibe resumo da estação tocada com barra de status superior e acesso direto à tela de detalhes.
 
-### 5. ⭐️ Tela de Favoritas
-- Listagem filtrada das estações salvas pelo usuário no aparelho via `shared_preferences`.
+### 5. ⭐️ Tela de Favoritas & Armazenamento na Nuvem
+- **Persistência na Nuvem (Firebase Firestore):** Os favoritos salvos pelo usuário são sincronizados na nuvem utilizando o **Firebase Firestore** (`cloud_firestore`), garantindo o armazenamento persistente em nuvem exigido pelo edital.
+- **Cache Local de Fallback:** Mantém suporte para armazenamento local via `shared_preferences` para garantir o funcionamento fluido mesmo em modo offline.
 - Permite favoritar ou desfavoritar diretamente a partir dos cards em qualquer tela.
 
 ### 6. ℹ️ Tela Sobre
@@ -75,26 +76,34 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
    flutter run
    ```
 
-4. **Gerar APK de Teste:**
+4. **Executar a Suíte de Testes Automatizados:**
+   ```bash
+   flutter test
+   ```
+   *Executa todos os testes unitários (modelo, ViewModel) e testes de widgets com 100% de aprovação.*
+
+5. **Gerar APK de Teste:**
    ```bash
    flutter build apk --release
    ```
    *O APK compilado estará disponível em `build/app/outputs/flutter-apk/app-release.apk`.*
 
-5. **Gerar AAB (Android App Bundle para Play Store):**
+6. **Gerar AAB (Android App Bundle para Play Store):**
    ```bash
    flutter build appbundle --release
    ```
 
 ---
 
-## 🌐 Endpoints e APIs Consumidas
+## 🌐 Endpoints, Serviços e Nuvem
 
-- **GraphQL Endpoint:**
+- **GraphQL Endpoint (Defesa Civil RS):**
   `https://redehidrometeorologica.defesacivil.rs.gov.br/graphql`
 - **Queries Executadas:**
   - `tags_data(clients: ["casa-militar-defesa-civil-rs"])`: Busca completa dos dados atuais de todas as estações (nível, alarmes, chuva acumulada, posição, homologação e outras variáveis).
   - `historic`: Consulta de série temporal/histórico para alimentação do gráfico na tela de detalhes.
+- **Armazenamento em Nuvem (Firebase Firestore):**
+  - Coleção `favoritos` no Firestore (`cloud_firestore`) para persistência em nuvem das estações salvas pelo usuário, cumprindo o requisito de armazenamento em nuvem com fallback em cache local (`shared_preferences`).
 
 ---
 
@@ -102,9 +111,18 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
 
 As seguintes permissões são declaradas no `AndroidManifest.xml`:
 
-- `android.permission.INTERNET`: Comunicação com a API GraphQL da Defesa Civil RS.
+- `android.permission.INTERNET`: Comunicação com a API GraphQL da Defesa Civil RS e Firebase Firestore.
 - `android.permission.ACCESS_NETWORK_STATE`: Verificação de status de conexão com a rede.
 - `android.permission.POST_NOTIFICATIONS`: Disparo e exibição de alertas e notificações de emergência de teste (Android 13+).
+
+---
+
+## 🧪 Testes Automatizados
+
+O projeto possui uma suíte completa de testes automatizados organizados em `test/`:
+- **`test/models/estacao_test.dart`**: Testes unitários para parsing de JSON GraphQL, cálculo de métricas de chuva, conversão cm → metros e detecção de atraso de transmissão.
+- **`test/view_models/estacoes_view_model_test.dart`**: Testes unitários para lógica de busca textual, filtragem expansível (tipo, município, bacia) e ordenação multidirecional.
+- **`test/widget_test.dart`**: Testes de interface e navegação para o `AppShell`.
 
 ---
 
@@ -112,6 +130,8 @@ As seguintes permissões são declaradas no `AndroidManifest.xml`:
 
 | Critério de Aceite | Status | Implementação no Projeto |
 | :--- | :---: | :--- |
+| **Guarda de Dados na Nuvem** | ✅ OK | Persistência de preferências/favoritos no **Firebase Firestore** com fallback em cache local. |
+| **Testes Automatizados** | ✅ OK | Suíte de testes unitários e de widgets (`flutter test`) passando 100%. |
 | **Dados e atualização temporal da API** | ✅ OK | Leitura GraphQL em tempo real, timestamps formatados e sincronização manual. |
 | **Mapa, gráficos e categorias de alerta** | ✅ OK | Mapa interativo OpenStreetMap, gráficos `fl_chart` e categorias *Inundação/Alerta/Atenção/Normal*. |
 | **Recepção de notificação de teste** | ✅ OK | Sistema local de notificações (`flutter_local_notifications`) com botão de teste na Tela Sobre. |
