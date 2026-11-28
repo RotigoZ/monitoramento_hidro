@@ -9,13 +9,13 @@ class SeloSituacao extends StatelessWidget {
   Color get _cor {
     switch (situacao) {
       case SituacaoRio.normal:
-        return Colors.green;
+        return const Color(0xFF2ca87a);
       case SituacaoRio.atencao:
-        return Colors.yellow.shade700;
+        return Colors.amber.shade700;
       case SituacaoRio.alerta:
-        return Colors.orange;
+        return Colors.deepOrange;
       case SituacaoRio.inundacao:
-        return Colors.red;
+        return Colors.red.shade600;
       case SituacaoRio.semLeitura:
         return Colors.grey;
     }
