@@ -11,6 +11,13 @@ class NotificacaoService {
       const initSettings = InitializationSettings(android: androidSettings);
 
       await _notificationsPlugin.initialize(settings: initSettings);
+
+      // Solicita permissão explícita no Android 13+ (API 33+)
+      final androidImplementation = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (androidImplementation != null) {
+        await androidImplementation.requestNotificationsPermission();
+      }
     } catch (_) {}
   }
 

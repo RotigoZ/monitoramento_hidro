@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.monitoramento_hidro"
+    namespace = "br.gov.rs.defesacivil.monitoramento_hidro"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -16,8 +16,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.monitoramento_hidro"
+        applicationId = "br.gov.rs.defesacivil.monitoramento_hidro"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

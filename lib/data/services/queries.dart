@@ -267,3 +267,13 @@ query Tags_data {
   }
 }
 ''';
+
+const String queryHistoric = r'''
+query Historic($codigo: String!, $periodo: String!) {
+  historic(codigo: $codigo, periodo: $periodo) {
+    timestamp
+    nivel
+    chuva
+  }
+}
+''';

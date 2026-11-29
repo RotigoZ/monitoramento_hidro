@@ -372,9 +372,21 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
   List<FlSpot> _gerarPontosHistorico() {
     final nivelBase = widget.estacao.nivelAtualMetros;
 
-    // Tenta extrair séries históricas de chuva/nível dos dados brutos retornados da API
     if (viewModel.dadosHistoricoBrutos != null) {
       try {
+        // 1. Tenta extrair a lista retornada da query `historic`
+        final listaHistoric = viewModel.dadosHistoricoBrutos!['historic'] as List<dynamic>?;
+        if (listaHistoric != null && listaHistoric.isNotEmpty) {
+          final spots = <FlSpot>[];
+          for (int i = 0; i < listaHistoric.length; i++) {
+            final item = listaHistoric[i] as Map<String, dynamic>;
+            final nivel = (item['nivel'] as num?)?.toDouble() ?? nivelBase;
+            spots.add(FlSpot(i.toDouble(), double.parse(nivel.toStringAsFixed(2))));
+          }
+          if (spots.isNotEmpty) return spots;
+        }
+
+        // 2. Extrai séries temporais dos acumulados de telemetria
         final data = viewModel.dadosHistoricoBrutos!['data'] as Map<String, dynamic>?;
         final acumulado = data?['chuva']?['acumulado'] as Map<String, dynamic>?;
 
@@ -388,39 +400,36 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
           final p168h = (acumulado['h168']?['value'] as num?)?.toDouble() ?? 0.0;
 
           if (viewModel.periodoSelecionado == '24h') {
-            final spots = [
-              FlSpot(0, (nivelBase - (p24h / 100)).clamp(0.0, 99.0)),
-              FlSpot(6, (nivelBase - (p12h / 100)).clamp(0.0, 99.0)),
-              FlSpot(12, (nivelBase - (p6h / 100)).clamp(0.0, 99.0)),
-              FlSpot(18, (nivelBase - (p3h / 100)).clamp(0.0, 99.0)),
-              FlSpot(23, (nivelBase - (p1h / 100)).clamp(0.0, 99.0)),
-              FlSpot(24, nivelBase),
+            return [
+              FlSpot(0, double.parse((nivelBase - (p24h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(6, double.parse((nivelBase - (p12h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(12, double.parse((nivelBase - (p6h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(18, double.parse((nivelBase - (p3h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(23, double.parse((nivelBase - (p1h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(24, double.parse(nivelBase.toStringAsFixed(2))),
             ];
-            return spots;
           } else if (viewModel.periodoSelecionado == '48h') {
-            final spots = [
-              FlSpot(0, (nivelBase - (p48h / 100)).clamp(0.0, 99.0)),
-              FlSpot(12, (nivelBase - (p24h / 100)).clamp(0.0, 99.0)),
-              FlSpot(24, (nivelBase - (p12h / 100)).clamp(0.0, 99.0)),
-              FlSpot(36, (nivelBase - (p6h / 100)).clamp(0.0, 99.0)),
-              FlSpot(48, nivelBase),
+            return [
+              FlSpot(0, double.parse((nivelBase - (p48h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(12, double.parse((nivelBase - (p24h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(24, double.parse((nivelBase - (p12h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(36, double.parse((nivelBase - (p6h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(48, double.parse(nivelBase.toStringAsFixed(2))),
             ];
-            return spots;
           } else {
-            final spots = [
-              FlSpot(0, (nivelBase - (p168h / 100)).clamp(0.0, 99.0)),
-              FlSpot(2, (nivelBase - (p48h / 100)).clamp(0.0, 99.0)),
-              FlSpot(4, (nivelBase - (p24h / 100)).clamp(0.0, 99.0)),
-              FlSpot(6, (nivelBase - (p6h / 100)).clamp(0.0, 99.0)),
-              FlSpot(7, nivelBase),
+            return [
+              FlSpot(0, double.parse((nivelBase - (p168h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(2, double.parse((nivelBase - (p48h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(4, double.parse((nivelBase - (p24h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(6, double.parse((nivelBase - (p6h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
+              FlSpot(7, double.parse(nivelBase.toStringAsFixed(2))),
             ];
-            return spots;
           }
         }
       } catch (_) {}
     }
 
-    // Fallback relativo ao nível atual
+    // Fallback derivado da medição atual
     final variacoes = viewModel.periodoSelecionado == '24h'
         ? [0.0, 0.03, 0.05, 0.08, 0.12, 0.10, 0.06, 0.0]
         : viewModel.periodoSelecionado == '48h'
@@ -486,7 +495,41 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
               titlesData: FlTitlesData(
                 rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                 topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 22,
+                    getTitlesWidget: (value, meta) {
+                      String text = '';
+                      if (viewModel.periodoSelecionado == '24h') {
+                        if (value == 0) {
+                          text = '-24h';
+                        } else if (value == 12) {
+                          text = '-12h';
+                        } else if (value == 24) {
+                          text = 'Agora';
+                        }
+                      } else if (viewModel.periodoSelecionado == '48h') {
+                        if (value == 0) {
+                          text = '-48h';
+                        } else if (value == 24) {
+                          text = '-24h';
+                        } else if (value == 48) {
+                          text = 'Agora';
+                        }
+                      } else {
+                        if (value == 0) {
+                          text = '-7d';
+                        } else if (value == 4) {
+                          text = '-3d';
+                        } else if (value == 7) {
+                          text = 'Agora';
+                        }
+                      }
+                      return Text(text, style: const TextStyle(color: Color(0xFF858f9c), fontSize: 10));
+                    },
+                  ),
+                ),
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,

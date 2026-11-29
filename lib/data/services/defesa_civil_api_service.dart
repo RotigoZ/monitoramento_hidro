@@ -27,16 +27,33 @@ class DefesaCivilApiService {
   }
 
   Future<Map<String, dynamic>?> buscarHistoricoEstacao(String codigo, String periodo) async {
-    // Atende ao requisito do PDF: "Só o gráfico faz uma chamada (historic) ao abrir e ao trocar o período"
+    // 1. Tenta a query `historic` específica de série temporal
+    try {
+      final optionsHistoric = QueryOptions(
+        document: gql(queryHistoric),
+        variables: {
+          'codigo': codigo,
+          'periodo': periodo,
+        },
+        fetchPolicy: FetchPolicy.networkOnly,
+      );
+
+      final resultHistoric = await _client.query(optionsHistoric);
+      if (!resultHistoric.hasException && resultHistoric.data != null) {
+        return resultHistoric.data;
+      }
+    } catch (_) {}
+
+    // 2. Fallback: Consulta o nó em `tags_data`
     final options = QueryOptions(
       document: gql(queryTagsData),
-      fetchPolicy: FetchPolicy.networkOnly, // Força a chamada de rede ao abrir/trocar período
+      fetchPolicy: FetchPolicy.networkOnly,
     );
 
     final result = await _client.query(options);
 
     if (result.hasException) {
-      throw Exception('Erro ao carregar histórico: ${result.exception}');
+      throw Exception('Erro ao carregar histórico da estação $codigo: ${result.exception}');
     }
 
     final listaEstacoes = result.data?['tags_data']?['qualle_meteorologia'] as List<dynamic>? ?? [];
