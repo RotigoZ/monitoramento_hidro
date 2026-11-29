@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../data/services/notificacao_service.dart';
 
 class SobreScreen extends StatelessWidget {
@@ -11,7 +12,10 @@ class SobreScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sobre', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Sobre',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
         backgroundColor: surfaceDark,
         elevation: 0,
         centerTitle: false,
@@ -31,11 +35,18 @@ class SobreScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.water_drop, color: Color(0xFF2ca87a), size: 28),
+                      Icon(
+                        Icons.water_drop,
+                        color: Color(0xFF2ca87a),
+                        size: 28,
+                      ),
                       SizedBox(width: 12),
                       Text(
                         'Monitoramento Hidro RS',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -84,15 +95,35 @@ class SobreScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
-                  _buildItemLegenda(const Color(0xFF2ca87a), 'Normalidade', 'Níveis dentro da faixa de normalidade esperada para o rio.'),
+                  _buildItemLegenda(
+                    const Color(0xFF2ca87a),
+                    'Normalidade',
+                    'Níveis dentro da faixa de normalidade esperada para o rio.',
+                  ),
                   const SizedBox(height: 8),
-                  _buildItemLegenda(Colors.amber.shade700, 'Atenção', 'Monitoramento redobrado devido a elevação atípica dos níveis ou chuvas intensas.'),
+                  _buildItemLegenda(
+                    Colors.amber.shade700,
+                    'Atenção',
+                    'Monitoramento redobrado devido a elevação atípica dos níveis ou chuvas intensas.',
+                  ),
                   const SizedBox(height: 8),
-                  _buildItemLegenda(Colors.deepOrange, 'Alerta', 'Risco iminente de transbordo ou volumes críticos acumulados.'),
+                  _buildItemLegenda(
+                    Colors.deepOrange,
+                    'Alerta',
+                    'Risco iminente de transbordo ou volumes críticos acumulados.',
+                  ),
                   const SizedBox(height: 8),
-                  _buildItemLegenda(Colors.red.shade600, 'Inundação', 'Situação de transbordo consumado ou alagamentos graves na região.'),
+                  _buildItemLegenda(
+                    Colors.red.shade600,
+                    'Inundação',
+                    'Situação de transbordo consumado ou alagamentos graves na região.',
+                  ),
                   const SizedBox(height: 8),
-                  _buildItemLegenda(Colors.grey, 'Sem Leitura', 'Estação temporariamente sem transmissão de dados.'),
+                  _buildItemLegenda(
+                    Colors.grey,
+                    'Sem Leitura',
+                    'Estação temporariamente sem transmissão de dados.',
+                  ),
                 ],
               ),
             ),
@@ -105,7 +136,10 @@ class SobreScreen extends StatelessWidget {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: Colors.red.shade400.withValues(alpha: 0.4), width: 1.2),
+              side: BorderSide(
+                color: Colors.red.shade400.withValues(alpha: 0.4),
+                width: 1.2,
+              ),
             ),
             child: const Padding(
               padding: EdgeInsets.all(20.0),
@@ -114,18 +148,30 @@ class SobreScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 24),
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        color: Colors.redAccent,
+                        size: 24,
+                      ),
                       SizedBox(width: 8),
                       Text(
                         'Potencial Risco de Alagamento',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.redAccent),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.redAccent,
+                        ),
                       ),
                     ],
                   ),
                   SizedBox(height: 12),
                   Text(
                     'O alerta de Potencial Risco de Alagamento é um indicador preventivo do backend da Defesa Civil RS. Ele resulta do cruzamento em tempo real do nível do rio com a chuva acumulada na bacia hidrográfica, identificando o risco de cheia antes que o rio transborde.',
-                    style: TextStyle(color: Colors.white70, height: 1.4, fontSize: 13),
+                    style: TextStyle(
+                      color: Colors.white70,
+                      height: 1.4,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -148,12 +194,20 @@ class SobreScreen extends StatelessWidget {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.notifications_active_rounded, color: Color(0xFF2ca87a), size: 24),
+                      Icon(
+                        Icons.notifications_active_rounded,
+                        color: Color(0xFF2ca87a),
+                        size: 24,
+                      ),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Notificações de Teste (Critério de Aceite)',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],
@@ -161,7 +215,11 @@ class SobreScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   const Text(
                     'Demonstração do recebimento de notificações de emergência para simular o serviço de disparo de alertas da Defesa Civil.',
-                    style: TextStyle(color: Color(0xFF858f9c), height: 1.4, fontSize: 13),
+                    style: TextStyle(
+                      color: Color(0xFF858f9c),
+                      height: 1.4,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
@@ -170,21 +228,88 @@ class SobreScreen extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2ca87a),
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       icon: const Icon(Icons.send_rounded, size: 18),
-                      label: const Text('Disparar Notificação de Teste', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Disparar Notificação de Teste',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       onPressed: () async {
-                        await NotificacaoService.dispararNotificacaoTeste();
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Notificação de teste disparada! Verifique a barra de notificações.'),
-                            backgroundColor: Color(0xFF2ca87a),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                        try {
+                          final permitido =
+                              await NotificacaoService.garantirPermissaoNotificacoes();
+                          if (!context.mounted) return;
+
+                          if (!permitido) {
+                            final abrirConfiguracoes = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text('Notificações desativadas'),
+                                content: const Text(
+                                  'Para receber a notificação de teste, '
+                                  'permita notificações para este app. '
+                                  'Se o Android não mostrar novamente o '
+                                  'pedido de permissão, ative-as nas '
+                                  'configurações do aplicativo.',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, false),
+                                    child: const Text('Agora não'),
+                                  ),
+                                  ElevatedButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    child: const Text('Abrir configurações'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (abrirConfiguracoes == true) {
+                              final abriu =
+                                  await NotificacaoService.abrirConfiguracoesNotificacoes();
+                              if (!abriu && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Não foi possível abrir as configurações '
+                                      'de notificações deste aplicativo.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                            return;
+                          }
+
+                          await NotificacaoService.dispararNotificacaoTeste();
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Notificação de teste disparada! Verifique a barra de notificações.',
+                              ),
+                              backgroundColor: Color(0xFF2ca87a),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        } catch (error) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Não foi possível exibir a notificação: $error',
+                              ),
+                              backgroundColor: Colors.red.shade900,
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
                       },
                     ),
                   ),
@@ -200,7 +325,10 @@ class SobreScreen extends StatelessWidget {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: Colors.amber.shade700.withValues(alpha: 0.5), width: 1.5),
+              side: BorderSide(
+                color: Colors.amber.shade700.withValues(alpha: 0.5),
+                width: 1.5,
+              ),
             ),
             child: const Padding(
               padding: EdgeInsets.all(20.0),
@@ -209,18 +337,30 @@ class SobreScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 24),
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        color: Colors.amber,
+                        size: 24,
+                      ),
                       SizedBox(width: 8),
                       Text(
                         'Aviso Legal',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.amber),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.amber,
+                        ),
                       ),
                     ],
                   ),
                   SizedBox(height: 12),
                   Text(
                     'As informações fornecidas por este aplicativo possuem caráter estritamente consultivo e indicativo. Os dados e alertas aqui apresentados não substituem os comunicados oficiais emitidos pela Defesa Civil, Corpo de Bombeiros e órgãos governamentais competentes em situações de emergência.',
-                    style: TextStyle(color: Colors.white70, height: 1.4, fontSize: 13),
+                    style: TextStyle(
+                      color: Colors.white70,
+                      height: 1.4,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -246,9 +386,18 @@ class SobreScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(titulo, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              Text(
+                titulo,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(descricao, style: const TextStyle(color: Color(0xFF858f9c), fontSize: 12)),
+              Text(
+                descricao,
+                style: const TextStyle(color: Color(0xFF858f9c), fontSize: 12),
+              ),
             ],
           ),
         ),
