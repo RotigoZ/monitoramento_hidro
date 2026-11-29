@@ -77,7 +77,7 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
    ```bash
    flutter run
    ```
-   Sem configuração Firebase, o app continua executando com favoritos locais. Para habilitar Firestore, forneça as opções reais do projeto do grupo sem gravá-las no repositório:
+   Sem configuração Firebase, o app continua executando com favoritos locais. Para habilitar Firestore numa compilação própria, forneça os valores do projeto Firebase por `--dart-define`, sem gravá-los no código ou no Git:
    ```bash
    flutter run \
      --dart-define=FIREBASE_API_KEY=YOUR_FIREBASE_API_KEY \
@@ -92,13 +92,27 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
    ```bash
    flutter test
    ```
-   *Executa os testes unitários de modelo/API/ViewModel e o teste de widget. Eles não substituem validação manual da API, Firestore ou notificações no dispositivo.*
+   Para ver o nome e o resultado de cada teste:
+   ```bash
+   flutter test --reporter expanded
+   ```
+   Para verificar também erros estáticos e boas práticas Dart:
+   ```bash
+   dart analyze
+   ```
 
 5. **Gerar APK de Teste:**
    ```bash
-   flutter build apk --release
+   flutter build apk --debug \
+     --dart-define=FIREBASE_API_KEY=YOUR_FIREBASE_API_KEY \
+     --dart-define=FIREBASE_APP_ID=YOUR_FIREBASE_APP_ID \
+     --dart-define=FIREBASE_MESSAGING_SENDER_ID=YOUR_FIREBASE_SENDER_ID \
+     --dart-define=FIREBASE_PROJECT_ID=YOUR_FIREBASE_PROJECT_ID \
+     --dart-define=FIREBASE_STORAGE_BUCKET=YOUR_FIREBASE_STORAGE_BUCKET
    ```
-   *O APK compilado estará disponível em `build/app/outputs/flutter-apk/app-release.apk`.*
+   Use os mesmos valores do passo 3. Sem os `--dart-define`, a APK funciona, mas salva favoritos apenas localmente. O arquivo fica em `build/app/outputs/flutter-apk/app-debug.apk`.
+
+   A APK já compilada e compartilhada pelo grupo **não precisa de configuração no aparelho do professor**: ela já contém as opções Firebase usadas durante a compilação. Se o Firestore do grupo continuar ativo e suas regras permitirem acesso, essa APK grava no projeto do grupo. Quem clonar o repositório e gerar outra APK precisará fornecer opções Firebase próprias ou as do grupo.
 
 6. **Gerar AAB (Android App Bundle para Play Store):**
    ```bash
@@ -116,7 +130,12 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
   - `tags_data(clients: ["casa-militar-defesa-civil-rs"])`: Busca completa dos dados atuais de todas as estações (nível, alarmes, chuva acumulada, posição, homologação e outras variáveis).
   - `historic`: Consulta os campos `system`, `client`, `stationCode`, `startDate`, `endDate`, `interval` e ordenação crescente. A resposta `historic.items` contém `ts` e `rio_nivel`; os períodos usam agregação de 1h, 3h e 6h.
 - **Armazenamento em Nuvem (Firebase Firestore):**
-  - A coleção `favoritos` é usada somente quando os argumentos Firebase são fornecidos na compilação e o projeto Firestore permite leitura/gravação. Caso contrário, os favoritos ficam no dispositivo. Isso precisa ser configurado e validado pelo grupo para demonstrar persistência real na nuvem.
+  - **O que é persistido:** somente os códigos/IDs das estações favoritas e a data/hora da última sincronização; os dados hidrometeorológicos continuam vindo da API da Defesa Civil.
+  - **Estrutura:** coleção `favoritos`; cada documento representa a instalação/dispositivo, com campos `estacoes` (array de códigos, por exemplo `["DCRS-00079"]`) e `ultima_sincronizacao` (timestamp do Firestore). O identificador do documento é gerado e guardado localmente pelo app.
+  - **Persistência local e sincronização:** o app mantém os IDs também em `shared_preferences`. Com Firebase inicializado, tenta ler/gravar o documento do dispositivo no Firestore; sem Firebase ou em caso de falha de nuvem, os favoritos continuam disponíveis localmente. O identificador é por instalação, não é uma conta de usuário nem sincroniza automaticamente entre dispositivos.
+  - **Instalar uma APK pronta:** não é necessário baixar nem configurar `google-services.json` no celular. As opções Firebase são incluídas na APK no momento da compilação. A APK compartilhada pelo grupo aponta para o projeto Firebase do grupo, desde que esse projeto e suas regras continuem ativos.
+  - **Compilar o código-fonte:** o arquivo `google-services.json` não é necessário para este fluxo do app. As opções são recebidas por `--dart-define`. Para usar um projeto próprio, crie o projeto e o Firestore no Firebase Console, registre um app Android com o ID `br.gov.rs.defesacivil.monitoramento_hidro` e copie localmente os valores equivalentes aos campos do JSON para os argumentos do comando. O arquivo JSON e credenciais de configuração não devem ser adicionados ao Git. Não publique os valores dos argumentos em documentação, capturas de tela ou canais públicos.
+  - **Regras e demonstração:** a base do grupo foi criada em modo de teste para validar a demonstração. Esse modo é temporário e permite acesso amplo enquanto as regras de teste estiverem ativas; não é adequado para dados pessoais ou uso público. Para produção, seria necessário implementar autenticação e regras que restrinjam a leitura e a gravação. Uma chave de API Firebase embutida no app não substitui essas regras de segurança.
 
 ---
 
@@ -132,14 +151,22 @@ As seguintes permissões são declaradas no `AndroidManifest.xml`:
 
 ## 🧪 Testes Automatizados
 
-O projeto possui testes automatizados básicos organizados em `test/`:
-- **`test/models/estacao_test.dart`**: Testes unitários para parsing do modelo de estação, conversão cm → metros e situações.
-- **`test/models/historico_ponto_test.dart`**: Testes de leitura de horário e nível histórico.
-- **`test/data/defesa_civil_api_service_test.dart`**: Testes de variáveis de período e parsing de respostas históricas.
-- **`test/view_models/estacoes_view_model_test.dart`**: Testes de busca, filtro de região e ordenação.
-- **`test/widget_test.dart`**: Testes de interface e navegação para o `AppShell`.
+Para executar todos os testes a partir da raiz do projeto:
+```bash
+flutter test
+```
 
-Os testes não chamam o endpoint público nem o Firestore e não substituem a validação de notificações em aparelho Android.
+Os testes ficam em `test/` e cobrem:
+- **`test/models/estacao_test.dart`**: conversão de JSON da estação, conversão de nível de centímetros para metros, arredondamento da tendência e valores ausentes.
+- **`test/models/historico_ponto_test.dart`**: leitura e validação de horário e nível de uma medição histórica.
+- **`test/data/defesa_civil_api_service_test.dart`**: construção das datas/intervalos dos períodos, ordenação e parsing de respostas com medições, vazias ou inválidas.
+- **`test/view_models/estacoes_view_model_test.dart`**: busca textual, filtro por região e ordenação das estações, usando um repositório simulado.
+- **`test/widget_test.dart`**: teste de widget que verifica a renderização da navegação inicial do `AppShell`.
+
+Esses testes são automatizados e não dependem de internet; eles **não fazem chamadas reais** à API, não acessam o Firestore e não validam a exibição de notificações pelo Android. Para verificar integrações, faça também testes manuais:
+1. Abra uma estação com histórico disponível, teste os períodos e observe a mensagem quando a API não retorna dados ou está temporariamente indisponível.
+2. Favorite e desfavorite uma estação com a APK configurada, depois confirme no Firebase Console a atualização do documento em `favoritos`.
+3. No Android, teste o botão de notificação e valide a permissão nas configurações do app.
 
 ---
 
