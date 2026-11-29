@@ -167,16 +167,3 @@ Esses testes são automatizados e não dependem de internet; eles **não fazem c
 1. Abra uma estação com histórico disponível, teste os períodos e observe a mensagem quando a API não retorna dados ou está temporariamente indisponível.
 2. Favorite e desfavorite uma estação com a APK configurada, depois confirme no Firebase Console a atualização do documento em `favoritos`.
 3. No Android, teste o botão de notificação e valide a permissão nas configurações do app.
-
----
-
-## 📋 Verificação dos Critérios de Aceite
-
-| Critério de Aceite | Status | Implementação no Projeto |
-| :--- | :---: | :--- |
-| **Guarda de Dados na Nuvem** | Parcial | Implementada a integração de favoritos, mas depende das opções reais do Firebase e das regras de acesso do projeto do grupo. |
-| **Testes Automatizados** | Básico | Testes unitários e de widget cobrem modelos, parâmetros históricos, filtros e renderização; integrações externas precisam de validação. |
-| **Dados e atualização temporal da API** | ✅ OK | Leitura GraphQL em tempo real, timestamps formatados e sincronização manual. |
-| **Mapa, gráficos e categorias de alerta** | Parcial | Mapa e categorias integrados; histórico depende de a API retornar itens válidos para a estação/período. |
-| **Recepção de notificação de teste** | ✅ OK | Sistema local de notificações (`flutter_local_notifications`) com botão de teste na Tela Sobre. |
-| **Projeto compilável e documentação** | ✅ OK | Código-fonte limpo (*0 erros no Dart Analyze*), README detalhado e scripts de build. |
