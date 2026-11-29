@@ -1,17 +1,35 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+
 import 'data/services/notificacao_service.dart';
 import 'firebase_options.dart';
 import 'ui/app_shell.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+  if (DefaultFirebaseOptions.isConfigured) {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    } catch (error, stackTrace) {
+      debugPrint(
+        'Falha ao inicializar o Firebase; favoritos ficarão no dispositivo: $error',
+      );
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  } else {
+    debugPrint(
+      'Firebase não configurado; favoritos serão mantidos apenas no dispositivo.',
     );
-  } catch (_) {}
-  await NotificacaoService.init();
+  }
+
+  try {
+    await NotificacaoService.init();
+  } catch (error, stackTrace) {
+    debugPrint('Não foi possível inicializar as notificações locais: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
   runApp(const MyApp());
 }
 
@@ -47,10 +65,7 @@ class MyApp extends StatelessWidget {
           foregroundColor: Colors.white,
           elevation: 0,
         ),
-        cardTheme: const CardThemeData(
-          color: surfaceDark,
-          elevation: 2,
-        ),
+        cardTheme: const CardThemeData(color: surfaceDark, elevation: 2),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: secondaryColor.withValues(alpha: 0.3),

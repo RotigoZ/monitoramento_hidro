@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:monitoramento_hidro/data/repositories/estacao_repository.dart';
 import 'package:monitoramento_hidro/domain/models/estacao.dart';
 import 'package:monitoramento_hidro/ui/estacoes/view_models/estacoes_view_model.dart';
@@ -14,9 +15,15 @@ class MockEstacaoRepository implements EstacaoRepository {
         municipio: 'Porto Alegre',
         bacia: 'Guaíba',
         nivelAtualMetros: 3.50,
-        chuva1hMm: 0, chuva6hMm: 0, chuva24hMm: 10, chuva48hMm: 20, chuva7DiasMm: 30,
-        chuvaHomologada: true, rioHomologado: true,
-        temRiscoAlagamento: true, isAtrasado: false,
+        chuva1hMm: 0,
+        chuva6hMm: 0,
+        chuva24hMm: 10,
+        chuva48hMm: 20,
+        chuva7DiasMm: 30,
+        chuvaHomologada: true,
+        rioHomologado: true,
+        temRiscoAlagamento: true,
+        isAtrasado: false,
         situacao: SituacaoRio.inundacao,
       ),
       Estacao(
@@ -26,9 +33,15 @@ class MockEstacaoRepository implements EstacaoRepository {
         municipio: 'Caxias do Sul',
         bacia: 'Taquari',
         nivelAtualMetros: 1.20,
-        chuva1hMm: 0, chuva6hMm: 0, chuva24hMm: 5, chuva48hMm: 10, chuva7DiasMm: 15,
-        chuvaHomologada: true, rioHomologado: true,
-        temRiscoAlagamento: false, isAtrasado: false,
+        chuva1hMm: 0,
+        chuva6hMm: 0,
+        chuva24hMm: 5,
+        chuva48hMm: 10,
+        chuva7DiasMm: 15,
+        chuvaHomologada: true,
+        rioHomologado: true,
+        temRiscoAlagamento: false,
+        isAtrasado: false,
         situacao: SituacaoRio.normal,
       ),
       Estacao(
@@ -38,9 +51,15 @@ class MockEstacaoRepository implements EstacaoRepository {
         municipio: 'Canoas',
         bacia: 'Sinos',
         nivelAtualMetros: 2.10,
-        chuva1hMm: 0, chuva6hMm: 0, chuva24hMm: 25, chuva48hMm: 30, chuva7DiasMm: 40,
-        chuvaHomologada: true, rioHomologado: true,
-        temRiscoAlagamento: true, isAtrasado: false,
+        chuva1hMm: 0,
+        chuva6hMm: 0,
+        chuva24hMm: 25,
+        chuva48hMm: 30,
+        chuva7DiasMm: 40,
+        chuvaHomologada: true,
+        rioHomologado: true,
+        temRiscoAlagamento: true,
+        isAtrasado: false,
         situacao: SituacaoRio.alerta,
       ),
     ];
@@ -49,6 +68,10 @@ class MockEstacaoRepository implements EstacaoRepository {
 
 void main() {
   late EstacoesViewModel viewModel;
+
+  setUpAll(() {
+    SharedPreferences.setMockInitialValues({});
+  });
 
   setUp(() {
     viewModel = EstacoesViewModel(MockEstacaoRepository());
@@ -78,7 +101,7 @@ void main() {
       await viewModel.carregarEstacoes();
 
       viewModel.ordenacaoGravidade = false; // Mais graves primeiro
-      viewModel.ordenacaoNome = true;       // A - Z
+      viewModel.ordenacaoNome = true; // A - Z
 
       final filtradas = viewModel.estacoesFiltradas;
       expect(filtradas.first.situacao, SituacaoRio.inundacao);

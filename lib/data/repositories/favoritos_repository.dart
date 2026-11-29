@@ -1,72 +1,91 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FavoritosRepository {
   static const String _key = 'favoritos_estacoes';
-  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   static String? _deviceIdCache;
+  static String? ultimoErroNuvem;
+
+  static bool get firestoreInicializado => Firebase.apps.isNotEmpty;
 
   static Future<String> _getDeviceId() async {
     if (_deviceIdCache != null) return _deviceIdCache!;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      String? id = prefs.getString('device_unique_id');
-      if (id == null) {
-        id = 'dispositivo_${DateTime.now().millisecondsSinceEpoch}_${DateTime.now().microsecond % 10000}';
-        await prefs.setString('device_unique_id', id);
-      }
-      _deviceIdCache = id;
-      return id;
-    } catch (_) {
-      return 'dispositivo_padrao';
+    final prefs = await SharedPreferences.getInstance();
+    var id = prefs.getString('device_unique_id');
+    if (id == null) {
+      id =
+          'dispositivo_${DateTime.now().millisecondsSinceEpoch}_${DateTime.now().microsecond % 10000}';
+      await prefs.setString('device_unique_id', id);
     }
+    _deviceIdCache = id;
+    return id;
   }
 
   static Future<List<String>> carregarFavoritos() async {
     final docId = await _getDeviceId();
 
-    // 1. Tenta carregar os favoritos salvos na NUVEM (Firebase Firestore)
-    try {
-      final doc = await _firestore.collection('favoritos').doc(docId).get();
-      if (doc.exists && doc.data() != null) {
-        final listaNuvem = List<String>.from(doc.data()!['estacoes'] ?? []);
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setStringList(_key, listaNuvem);
-        return listaNuvem;
+    if (firestoreInicializado) {
+      try {
+        final doc = await FirebaseFirestore.instance
+            .collection('favoritos')
+            .doc(docId)
+            .get();
+        if (doc.exists && doc.data() != null) {
+          final listaNuvem = List<String>.from(doc.data()!['estacoes'] ?? []);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setStringList(_key, listaNuvem);
+          ultimoErroNuvem = null;
+          return listaNuvem;
+        }
+        ultimoErroNuvem = null;
+      } catch (error, stackTrace) {
+        ultimoErroNuvem = 'Não foi possível sincronizar favoritos com a nuvem.';
+        debugPrint('Falha ao carregar favoritos do Firestore: $error');
+        debugPrintStack(stackTrace: stackTrace);
       }
-    } catch (_) {}
+    } else {
+      ultimoErroNuvem = 'Firebase não configurado; favoritos estão salvos apenas neste dispositivo.';
+    }
 
-    // 2. Fallback para cache local se offline
     try {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getStringList(_key) ?? [];
-    } catch (_) {
-      return [];
+    } catch (error, stackTrace) {
+      debugPrint('Falha ao carregar favoritos locais: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      rethrow;
     }
   }
 
   static Future<List<String>> alternarFavorito(String id) async {
     final docId = await _getDeviceId();
-    List<String> favoritos = [];
+    final prefs = await SharedPreferences.getInstance();
+    final favoritos = prefs.getStringList(_key) ?? [];
+    if (favoritos.contains(id)) {
+      favoritos.remove(id);
+    } else {
+      favoritos.add(id);
+    }
+    await prefs.setStringList(_key, favoritos);
+
+    if (!firestoreInicializado) {
+      ultimoErroNuvem = 'Firebase não configurado; favoritos estão salvos apenas neste dispositivo.';
+      return favoritos;
+    }
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      favoritos = prefs.getStringList(_key) ?? [];
-      if (favoritos.contains(id)) {
-        favoritos.remove(id);
-      } else {
-        favoritos.add(id);
-      }
-      await prefs.setStringList(_key, favoritos);
-    } catch (_) {}
-
-    // Sincroniza e grava a lista atualizada de favoritos na NUVEM (Firebase Firestore)
-    try {
-      await _firestore.collection('favoritos').doc(docId).set({
+      await FirebaseFirestore.instance.collection('favoritos').doc(docId).set({
         'estacoes': favoritos,
         'ultima_sincronizacao': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (_) {}
+      ultimoErroNuvem = null;
+    } catch (error, stackTrace) {
+      ultimoErroNuvem = 'Não foi possível sincronizar favoritos com a nuvem.';
+      debugPrint('Falha ao gravar favoritos no Firestore: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
 
     return favoritos;
   }
