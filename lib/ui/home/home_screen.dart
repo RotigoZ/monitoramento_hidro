@@ -134,16 +134,24 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (viewModel.mensagemErro != null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(viewModel.mensagemErro!, style: const TextStyle(color: Colors.red)),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: viewModel.carregarDados,
-              child: const Text('Tentar novamente'),
-            ),
-          ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SelectableText(
+                viewModel.mensagemErro!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: viewModel.carregarDados,
+                child: const Text('Tentar novamente'),
+              ),
+            ],
+          ),
         ),
       );
     }

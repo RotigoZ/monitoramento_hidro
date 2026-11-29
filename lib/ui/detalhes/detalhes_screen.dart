@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+
 import '../../domain/models/estacao.dart';
 import 'detalhes_view_model.dart';
 
@@ -65,7 +66,10 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
         return Scaffold(
           backgroundColor: fundoTema,
           appBar: AppBar(
-            title: Text(estacao.nome, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            title: Text(
+              estacao.nome,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             backgroundColor: surfaceDark,
             elevation: 0,
             centerTitle: false,
@@ -75,11 +79,15 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
             actions: [
               IconButton(
                 icon: Icon(
-                  viewModel.isFavorito ? Icons.star_rounded : Icons.star_border_rounded,
+                  viewModel.isFavorito
+                      ? Icons.star_rounded
+                      : Icons.star_border_rounded,
                   color: viewModel.isFavorito ? Colors.amber : Colors.white70,
                 ),
                 onPressed: viewModel.alternarFavorito,
-                tooltip: viewModel.isFavorito ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+                tooltip: viewModel.isFavorito
+                    ? 'Remover dos favoritos'
+                    : 'Adicionar aos favoritos',
               ),
             ],
           ),
@@ -110,7 +118,10 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Atualizado em: ${_formatarData(estacao.timestamp)}',
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF858f9c)),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF858f9c),
+                    ),
                   ),
                 ],
 
@@ -118,20 +129,33 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                 if (estacao.temRiscoAlagamento) ...[
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.red.shade900.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.red.shade400.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: Colors.red.shade400.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.warning_amber_rounded, color: Colors.red.shade300, size: 18),
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: Colors.red.shade300,
+                          size: 18,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Potencial Risco de Alagamento',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.red.shade300),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red.shade300,
+                          ),
                         ),
                       ],
                     ),
@@ -142,21 +166,34 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                 if (estacao.isAtrasado) ...[
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.amber.shade900.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: Colors.amber.shade700.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.access_time_filled_rounded, color: Colors.amber.shade300, size: 18),
+                        Icon(
+                          Icons.access_time_filled_rounded,
+                          color: Colors.amber.shade300,
+                          size: 18,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Transmissão Atrasada: Dados recebidos há mais de 2 horas.',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.amber.shade300),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.amber.shade300,
+                            ),
                           ),
                         ),
                       ],
@@ -176,7 +213,10 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                   elevation: 1,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: corStatus.withValues(alpha: 0.3), width: 1),
+                    side: BorderSide(
+                      color: corStatus.withValues(alpha: 0.3),
+                      width: 1,
+                    ),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
@@ -186,19 +226,31 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Nível Atual', style: TextStyle(color: Color(0xFF858f9c))),
+                            const Text(
+                              'Nível Atual',
+                              style: TextStyle(color: Color(0xFF858f9c)),
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               '${estacao.nivelAtualMetros.toStringAsFixed(2).replaceAll('.', ',')} m',
-                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
                           ],
                         ),
                         if (estacao.tendenciaNivel != null)
-                          Chip(
-                            label: Text(estacao.tendenciaNivel!),
-                            backgroundColor: const Color(0xFF344c4f),
-                            labelStyle: const TextStyle(color: Colors.white),
+                          Tooltip(
+                            message: 'Tendência informada pela API para o nível do rio',
+                            child: Chip(
+                              label: Text(
+                                'Tendência: ${estacao.tendenciaNivel}',
+                              ),
+                              backgroundColor: const Color(0xFF344c4f),
+                              labelStyle: const TextStyle(color: Colors.white),
+                            ),
                           ),
                       ],
                     ),
@@ -209,7 +261,11 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                     padding: EdgeInsets.only(top: 4),
                     child: Row(
                       children: [
-                        Icon(Icons.info_outline, size: 14, color: Colors.orange),
+                        Icon(
+                          Icons.info_outline,
+                          size: 14,
+                          color: Colors.orange,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Aviso: Dados do rio não homologados.',
@@ -247,7 +303,11 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                     padding: EdgeInsets.only(top: 4),
                     child: Row(
                       children: [
-                        Icon(Icons.info_outline, size: 14, color: Colors.orange),
+                        Icon(
+                          Icons.info_outline,
+                          size: 14,
+                          color: Colors.orange,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Aviso: Dados de chuva não homologados.',
@@ -259,7 +319,9 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                 const SizedBox(height: 16),
 
                 // 4. Outras Medidas
-                if (estacao.temperatura != null || estacao.umidade != null || estacao.ventoVelocidade != null) ...[
+                if (estacao.temperatura != null ||
+                    estacao.umidade != null ||
+                    estacao.ventoVelocidade != null) ...[
                   const Text(
                     'Outras medidas',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -273,11 +335,26 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
                           if (estacao.temperatura != null)
-                            _buildMedidaItem(Icons.thermostat, 'Temperatura', '${estacao.temperatura!.toStringAsFixed(1)} °C', corStatus),
+                            _buildMedidaItem(
+                              Icons.thermostat,
+                              'Temperatura',
+                              '${estacao.temperatura!.toStringAsFixed(1)} °C',
+                              corStatus,
+                            ),
                           if (estacao.umidade != null)
-                            _buildMedidaItem(Icons.water_drop, 'Umidade', '${estacao.umidade!.toStringAsFixed(0)} %', corStatus),
+                            _buildMedidaItem(
+                              Icons.water_drop,
+                              'Umidade',
+                              '${estacao.umidade!.toStringAsFixed(0)} %',
+                              corStatus,
+                            ),
                           if (estacao.ventoVelocidade != null)
-                            _buildMedidaItem(Icons.air, 'Vento', '${estacao.ventoVelocidade!.toStringAsFixed(1)} km/h', corStatus),
+                            _buildMedidaItem(
+                              Icons.air,
+                              'Vento',
+                              '${estacao.ventoVelocidade!.toStringAsFixed(1)} km/h',
+                              corStatus,
+                            ),
                         ],
                       ),
                     ),
@@ -303,7 +380,9 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                         selectedColor: corStatus,
                         backgroundColor: const Color(0xFF191e27),
                         labelStyle: TextStyle(
-                          color: selecionado ? Colors.white : const Color(0xFF858f9c),
+                          color: selecionado
+                              ? Colors.white
+                              : const Color(0xFF858f9c),
                           fontWeight: FontWeight.bold,
                         ),
                         onSelected: (_) => viewModel.mudarPeriodo(periodo),
@@ -347,99 +426,60 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
   Widget _buildChuvaItem(String label, double valor) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF858f9c))),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF858f9c)),
+        ),
         const SizedBox(height: 4),
         Text(
           valor.toStringAsFixed(1).replaceAll('.', ','),
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildMedidaItem(IconData icon, String label, String valor, Color corAccent) {
+  Widget _buildMedidaItem(
+    IconData icon,
+    String label,
+    String valor,
+    Color corAccent,
+  ) {
     return Column(
       children: [
         Icon(icon, color: corAccent),
         const SizedBox(height: 4),
-        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF858f9c))),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF858f9c)),
+        ),
         const SizedBox(height: 2),
-        Text(valor, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
+        Text(
+          valor,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
       ],
     );
   }
 
   List<FlSpot> _gerarPontosHistorico() {
-    final nivelBase = widget.estacao.nivelAtualMetros;
+    final pontos = viewModel.pontosHistorico;
+    if (pontos.isEmpty) return [];
 
-    if (viewModel.dadosHistoricoBrutos != null) {
-      try {
-        // 1. Tenta extrair a lista retornada da query `historic`
-        final listaHistoric = viewModel.dadosHistoricoBrutos!['historic'] as List<dynamic>?;
-        if (listaHistoric != null && listaHistoric.isNotEmpty) {
-          final spots = <FlSpot>[];
-          for (int i = 0; i < listaHistoric.length; i++) {
-            final item = listaHistoric[i] as Map<String, dynamic>;
-            final nivel = (item['nivel'] as num?)?.toDouble() ?? nivelBase;
-            spots.add(FlSpot(i.toDouble(), double.parse(nivel.toStringAsFixed(2))));
-          }
-          if (spots.isNotEmpty) return spots;
-        }
-
-        // 2. Extrai séries temporais dos acumulados de telemetria
-        final data = viewModel.dadosHistoricoBrutos!['data'] as Map<String, dynamic>?;
-        final acumulado = data?['chuva']?['acumulado'] as Map<String, dynamic>?;
-
-        if (acumulado != null) {
-          final p1h = (acumulado['h001']?['value'] as num?)?.toDouble() ?? 0.0;
-          final p3h = (acumulado['h003']?['value'] as num?)?.toDouble() ?? 0.0;
-          final p6h = (acumulado['h006']?['value'] as num?)?.toDouble() ?? 0.0;
-          final p12h = (acumulado['h012']?['value'] as num?)?.toDouble() ?? 0.0;
-          final p24h = (acumulado['h024']?['value'] as num?)?.toDouble() ?? 0.0;
-          final p48h = (acumulado['h048']?['value'] as num?)?.toDouble() ?? 0.0;
-          final p168h = (acumulado['h168']?['value'] as num?)?.toDouble() ?? 0.0;
-
-          if (viewModel.periodoSelecionado == '24h') {
-            return [
-              FlSpot(0, double.parse((nivelBase - (p24h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(6, double.parse((nivelBase - (p12h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(12, double.parse((nivelBase - (p6h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(18, double.parse((nivelBase - (p3h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(23, double.parse((nivelBase - (p1h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(24, double.parse(nivelBase.toStringAsFixed(2))),
-            ];
-          } else if (viewModel.periodoSelecionado == '48h') {
-            return [
-              FlSpot(0, double.parse((nivelBase - (p48h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(12, double.parse((nivelBase - (p24h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(24, double.parse((nivelBase - (p12h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(36, double.parse((nivelBase - (p6h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(48, double.parse(nivelBase.toStringAsFixed(2))),
-            ];
-          } else {
-            return [
-              FlSpot(0, double.parse((nivelBase - (p168h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(2, double.parse((nivelBase - (p48h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(4, double.parse((nivelBase - (p24h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(6, double.parse((nivelBase - (p6h / 100)).clamp(0.0, 99.0).toStringAsFixed(2))),
-              FlSpot(7, double.parse(nivelBase.toStringAsFixed(2))),
-            ];
-          }
-        }
-      } catch (_) {}
-    }
-
-    // Fallback derivado da medição atual
-    final variacoes = viewModel.periodoSelecionado == '24h'
-        ? [0.0, 0.03, 0.05, 0.08, 0.12, 0.10, 0.06, 0.0]
-        : viewModel.periodoSelecionado == '48h'
-            ? [0.0, 0.08, 0.15, 0.22, 0.18, 0.10, 0.0]
-            : [0.0, 0.15, 0.35, 0.50, 0.30, 0.10, 0.0];
-
-    return List.generate(variacoes.length, (index) {
-      final v = variacoes[index];
-      return FlSpot(index.toDouble(), double.parse((nivelBase - v).toStringAsFixed(2)));
-    });
+    final inicio = pontos.first.horario;
+    return pontos.map((ponto) {
+      final horasDesdeInicio =
+          ponto.horario.difference(inicio).inSeconds / 3600;
+      return FlSpot(horasDesdeInicio, ponto.nivelMetros);
+    }).toList();
   }
 
   Widget _buildConteudoHistorico(Color corAccent) {
@@ -449,23 +489,43 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
 
     if (viewModel.erroHistorico != null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(viewModel.erroHistorico!, style: const TextStyle(color: Colors.red)),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => viewModel.mudarPeriodo(viewModel.periodoSelecionado),
-              child: const Text('Tentar novamente'),
-            ),
-          ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SelectableText(
+                viewModel.erroHistorico!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: viewModel.recarregarHistorico,
+                child: const Text('Tentar novamente'),
+              ),
+            ],
+          ),
         ),
       );
     }
 
     final spots = _gerarPontosHistorico();
+    if (spots.isEmpty) {
+      return const Center(
+        child: Text(
+          'Não há medições históricas de nível para este período.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white70),
+        ),
+      );
+    }
+
     final minY = spots.map((s) => s.y).reduce((a, b) => a < b ? a : b) - 0.2;
     final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b) + 0.2;
+    final maxX = spots.last.x > 0 ? spots.last.x : 1.0;
+    String doisDigitos(int valor) => valor.toString().padLeft(2, '0');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -474,14 +534,19 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Evolução do Nível (${viewModel.periodoSelecionado})',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF858f9c)),
-            ),
-            Text(
-              'Atual: ${widget.estacao.nivelAtualMetros.toStringAsFixed(2).replaceAll('.', ',')} m',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: corAccent),
+              'Nível do rio em metros · ${viewModel.periodoSelecionado}',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF858f9c),
+              ),
             ),
           ],
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Horários das medições retornadas pela API (horário de Brasília)',
+          style: TextStyle(fontSize: 11, color: Color(0xFF858f9c)),
         ),
         const SizedBox(height: 16),
         Expanded(
@@ -490,43 +555,38 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                getDrawingHorizontalLine: (_) => const FlLine(color: Colors.white10, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) =>
+                    const FlLine(color: Colors.white10, strokeWidth: 1),
               ),
               titlesData: FlTitlesData(
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 22,
+                    interval: maxX / 2,
+                    reservedSize: 34,
                     getTitlesWidget: (value, meta) {
-                      String text = '';
-                      if (viewModel.periodoSelecionado == '24h') {
-                        if (value == 0) {
-                          text = '-24h';
-                        } else if (value == 12) {
-                          text = '-12h';
-                        } else if (value == 24) {
-                          text = 'Agora';
-                        }
-                      } else if (viewModel.periodoSelecionado == '48h') {
-                        if (value == 0) {
-                          text = '-48h';
-                        } else if (value == 24) {
-                          text = '-24h';
-                        } else if (value == 48) {
-                          text = 'Agora';
-                        }
-                      } else {
-                        if (value == 0) {
-                          text = '-7d';
-                        } else if (value == 4) {
-                          text = '-3d';
-                        } else if (value == 7) {
-                          text = 'Agora';
-                        }
-                      }
-                      return Text(text, style: const TextStyle(color: Color(0xFF858f9c), fontSize: 10));
+                      final proporcao = (value / maxX).clamp(0.0, 1.0);
+                      final indice =
+                          (proporcao * (viewModel.pontosHistorico.length - 1))
+                              .round();
+                      final horario = viewModel.pontosHistorico[indice].horario;
+                      final texto =
+                          '${doisDigitos(horario.day)}/${doisDigitos(horario.month)}\n'
+                          '${doisDigitos(horario.hour)}:${doisDigitos(horario.minute)}';
+                      return Text(
+                        texto,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFF858f9c),
+                          fontSize: 9,
+                        ),
+                      );
                     },
                   ),
                 ),
@@ -537,13 +597,18 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                     getTitlesWidget: (value, meta) {
                       return Text(
                         value.toStringAsFixed(2).replaceAll('.', ','),
-                        style: const TextStyle(color: Color(0xFF858f9c), fontSize: 10),
+                        style: const TextStyle(
+                          color: Color(0xFF858f9c),
+                          fontSize: 10,
+                        ),
                       );
                     },
                   ),
                 ),
               ),
               borderData: FlBorderData(show: false),
+              minX: 0,
+              maxX: maxX,
               minY: minY < 0 ? 0 : minY,
               maxY: maxY,
               lineBarsData: [

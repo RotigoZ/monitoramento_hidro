@@ -18,7 +18,10 @@ void main() {
             'rio_nivel': {'value': 275.0},
             'rio_nivel_tendencia': {'value': 'subindo'},
             'rio_alarmes': {
-              'inundacao': {'status': {'value': 1}, 'ativo': {'value': 1}}
+              'inundacao': {
+                'status': {'value': 1},
+                'ativo': {'value': 1},
+              },
             },
           },
           'chuva': {
@@ -28,8 +31,8 @@ void main() {
               'h024': {'value': 45.0},
               'h048': {'value': 60.0},
               'h168': {'value': 120.0},
-            }
-          }
+            },
+          },
         },
         'timestamp': DateTime.now().toIso8601String(),
       };
@@ -40,7 +43,10 @@ void main() {
       expect(estacao.nome, 'Estação Teste Guaíba');
       expect(estacao.regiao, 'METROPOLITANA');
       expect(estacao.bacia, 'Bacia do Guaíba');
-      expect(estacao.nivelAtualMetros, 2.75); // Convertido de cm (> 100) para metros
+      expect(
+        estacao.nivelAtualMetros,
+        2.75,
+      ); // Convertido de cm (> 100) para metros
       expect(estacao.tendenciaNivel, 'subindo');
       expect(estacao.chuva24hMm, 45.0);
       expect(estacao.situacao, SituacaoRio.atencao);
@@ -54,12 +60,24 @@ void main() {
         'data': {
           'rio': {
             'rio_nivel': {'value': 2707.0},
-          }
-        }
+          },
+        },
       };
 
       final estacao = Estacao.fromJson(json);
       expect(estacao.nivelAtualMetros, 27.07);
+    });
+
+    test('Deve limitar a tendência numérica a duas casas decimais', () {
+      final estacao = Estacao.fromJson({
+        'data': {
+          'rio': {
+            'rio_nivel_tendencia': {'value': 0.123456789},
+          },
+        },
+      });
+
+      expect(estacao.tendenciaNivel, '0,12');
     });
 
     test('Deve lidar com dados ausentes sem lançar exceções', () {

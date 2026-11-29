@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../../../data/repositories/estacao_repository.dart';
 import '../../../data/repositories/favoritos_repository.dart';
 import '../../../domain/models/estacao.dart';
@@ -24,8 +25,10 @@ class HomeViewModel extends ChangeNotifier {
       idsFavoritos = await FavoritosRepository.carregarFavoritos();
       todasEstacoes = await _repository.buscarEstacoes();
       carregando = false;
-    } catch (e) {
-      mensagemErro = 'Não foi possível carregar os dados.';
+    } catch (error, stackTrace) {
+      debugPrint('Falha ao carregar os dados da tela inicial: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      mensagemErro = 'Não foi possível carregar os dados.\n$error';
       carregando = false;
     }
     notifyListeners();

@@ -72,7 +72,12 @@ class Estacao {
     if (value is bool) return value;
     final valStr = value.toString().toLowerCase();
     if (valStr == '1' || valStr == 'true' || valStr == 'sim') return true;
-    if (valStr == '0' || valStr == 'false' || valStr == 'nao' || valStr == 'não') return false;
+    if (valStr == '0' ||
+        valStr == 'false' ||
+        valStr == 'nao' ||
+        valStr == 'não') {
+      return false;
+    }
     return defaultValue;
   }
 
@@ -80,16 +85,21 @@ class Estacao {
     // 1. Identificação, Nome, Região, Município e Bacia
     final id = json['codigo']?.toString() ?? '';
     final nome = json['name']?['general']?.toString() ?? 'Estação sem nome';
-    final regiao = json['position']?['filtros']?['outros']?['crepdec']?['nome']?['value']?.toString() ??
+    final regiao =
+        json['position']?['filtros']?['outros']?['crepdec']?['nome']?['value']
+            ?.toString() ??
         json['position']?['regiao']?.toString() ??
         'Região não informada';
 
-    final municipio = json['position']?['municipio']?.toString() ??
+    final municipio =
+        json['position']?['municipio']?.toString() ??
         json['position']?['cidade']?.toString() ??
-        json['position']?['filtros']?['outros']?['municipio']?['nome']?['value']?.toString() ??
+        json['position']?['filtros']?['outros']?['municipio']?['nome']?['value']
+            ?.toString() ??
         regiao;
 
-    final bacia = json['position']?['bacia']?.toString() ?? 'Bacia não informada';
+    final bacia =
+        json['position']?['bacia']?.toString() ?? 'Bacia não informada';
     final tipo = json['type']?.toString();
 
     // Coordenadas
@@ -104,9 +114,17 @@ class Estacao {
       nivel = nivel / 100.0;
     }
 
-    final tendenciaNivel = json['data']?['rio']?['rio_nivel_tendencia']?['value']?.toString();
+    final tendenciaBruta =
+        json['data']?['rio']?['rio_nivel_tendencia']?['value']?.toString();
+    final tendenciaNumerica = double.tryParse(tendenciaBruta ?? '');
+    final tendenciaNivel = tendenciaNumerica == null
+        ? tendenciaBruta
+        : (tendenciaNumerica.abs() < 0.005 ? 0 : tendenciaNumerica)
+              .toStringAsFixed(2)
+              .replaceAll('.', ',');
 
-    final acumulado = json['data']?['chuva']?['acumulado'] as Map<String, dynamic>?;
+    final acumulado =
+        json['data']?['chuva']?['acumulado'] as Map<String, dynamic>?;
     final chuva1h = _parseDouble(acumulado?['h001']?['value']) ?? 0.0;
     final chuva6h = _parseDouble(acumulado?['h006']?['value']) ?? 0.0;
     final chuva24h = _parseDouble(acumulado?['h024']?['value']) ?? 0.0;
@@ -114,20 +132,34 @@ class Estacao {
     final chuva7Dias = _parseDouble(acumulado?['h168']?['value']) ?? 0.0;
 
     // Outras medidas
-    final temperatura = _parseDouble(json['data']?['temperatura']?['atual']?['value']);
+    final temperatura = _parseDouble(
+      json['data']?['temperatura']?['atual']?['value'],
+    );
     final umidade = _parseDouble(json['data']?['umidade']?['atual']?['value']);
-    final ventoVelocidade = _parseDouble(json['data']?['vento']?['velocidade_media']?['value']);
+    final ventoVelocidade = _parseDouble(
+      json['data']?['vento']?['velocidade_media']?['value'],
+    );
 
     final timestamp = json['timestamp']?.toString();
 
     // Homologação
-    final chuvaHomologada = _parseBool(json['data']?['chuva']?['homologacao']?['relacao']?['valido']?['value']);
-    final rioHomologado = _parseBool(json['data']?['rio']?['homologacao']?['relacao']?['valido']?['value']);
+    final chuvaHomologada = _parseBool(
+      json['data']?['chuva']?['homologacao']?['relacao']?['valido']?['value'],
+    );
+    final rioHomologado = _parseBool(
+      json['data']?['rio']?['homologacao']?['relacao']?['valido']?['value'],
+    );
 
     // 3. Status de Alarme / Risco de Alagamento do Backend (rio_alarmes)
-    final statusAlarme = _parseInt(json['data']?['rio']?['rio_alarmes']?['inundacao']?['status']?['value']);
-    final ativoAlarme = _parseInt(json['data']?['rio']?['rio_alarmes']?['inundacao']?['ativo']?['value']);
-    final temRiscoAlagamento = (statusAlarme != null && statusAlarme > 0) || (ativoAlarme != null && ativoAlarme == 1);
+    final statusAlarme = _parseInt(
+      json['data']?['rio']?['rio_alarmes']?['inundacao']?['status']?['value'],
+    );
+    final ativoAlarme = _parseInt(
+      json['data']?['rio']?['rio_alarmes']?['inundacao']?['ativo']?['value'],
+    );
+    final temRiscoAlagamento =
+        (statusAlarme != null && statusAlarme > 0) ||
+        (ativoAlarme != null && ativoAlarme == 1);
 
     // HM-09: Verificação se os dados do timestamp estão atrasados (> 2 horas de diferença)
     bool isAtrasado = false;

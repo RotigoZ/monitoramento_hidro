@@ -269,11 +269,15 @@ query Tags_data {
 ''';
 
 const String queryHistoric = r'''
-query Historic($codigo: String!, $periodo: String!) {
-  historic(codigo: $codigo, periodo: $periodo) {
-    timestamp
-    nivel
-    chuva
+  query Historic($stationCode: String!, $startDate: String!, $endDate: String!, $interval: QueryInterval) {
+    historic(
+      system: Qualle_Hidrometeorologia
+      client: "casa-militar-defesa-civil-rs"
+      stationCode: $stationCode
+      startDate: $startDate
+      endDate: $endDate
+      interval: $interval
+      opts: { ordenacao: ASC }
+    )
   }
-}
 ''';
