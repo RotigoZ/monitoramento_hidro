@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/repositories/favoritos_repository.dart';
 import '../../data/services/defesa_civil_api_service.dart';
 import '../../domain/models/estacao.dart';
 
@@ -20,8 +20,7 @@ class DetalhesViewModel extends ChangeNotifier {
 
   Future<void> _carregarFavorito() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final favoritos = prefs.getStringList('favoritos_estacoes') ?? [];
+      final favoritos = await FavoritosRepository.carregarFavoritos();
       isFavorito = favoritos.contains(estacao.id);
       notifyListeners();
     } catch (_) {}
@@ -29,18 +28,8 @@ class DetalhesViewModel extends ChangeNotifier {
 
   Future<void> alternarFavorito() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final favoritos = prefs.getStringList('favoritos_estacoes') ?? [];
-
-      if (isFavorito) {
-        favoritos.remove(estacao.id);
-        isFavorito = false;
-      } else {
-        favoritos.add(estacao.id);
-        isFavorito = true;
-      }
-
-      await prefs.setStringList('favoritos_estacoes', favoritos);
+      final novosFavoritos = await FavoritosRepository.alternarFavorito(estacao.id);
+      isFavorito = novosFavoritos.contains(estacao.id);
       notifyListeners();
     } catch (_) {}
   }

@@ -1,0 +1,181 @@
+================================================================================
+  🌊 GUIA DIDÁTICO E TÉCNICO DE APRESENTAÇÃO - MONITORAMENTO HIDRO RS
+  Aplicativo de Monitoramento Hidrometeorológico e Risco de Enchentes (Defesa Civil RS)
+================================================================================
+
+Este guia foi elaborado para capacitar todos os membros do grupo a apresentarem
+o projeto com propriedade, entendendo tanto a navegação da interface (UI) quanto
+a arquitetura e o código-fonte por trás da aplicação.
+
+--------------------------------------------------------------------------------
+1. VISÃO GERAL DO APLICATIVO
+--------------------------------------------------------------------------------
+O aplicativo consome dados em tempo real da Rede Hidrometeorológica da Casa Militar
+e Defesa Civil do Rio Grande do Sul. Ele oferece monitoramento de cotas de rios,
+chuva acumulada, histórico temporal, mapa interativo de estações, alertas de risco
+de enchente, salvamento de favoritos na nuvem e emissão de notificações de teste.
+
+Linguagem/Framework: Flutter (Dart)
+Padrão Arquitetural: MVVM (Model - View - ViewModel) + Clean Architecture em 3 camadas
+Tema: Material 3 Dark Theme estilizado com paleta personalizada (#0E192B, #191E27, #2CA87A)
+
+
+--------------------------------------------------------------------------------
+2. ESTRUTURA E ORGANIZAÇÃO DE PASTAS (CÓDIGO-FONTE)
+--------------------------------------------------------------------------------
+O projeto é organizado dentro do diretório `lib/` de maneira modular:
+
+lib/
+├── data/                       ---> CAMADA DE DADOS & REDE
+│   ├── models/                 ---> (Consumidos pelos repositórios/serviços)
+│   ├── repositories/
+│   │   └── favoritos_repository.dart ---> Gerencia leitura/escrita no Firebase Firestore & Local
+│   └── services/
+│       ├── defesa_civil_api_service.dart ---> Conexão GraphQL (queries `tags_data` e `historic`)
+│       ├── notificacao_service.dart       ---> Disparo de notificações locais de emergência
+│       └── queries.dart                  ---> Definição das queries GraphQL em texto puro
+│
+├── domain/                     ---> CAMADA DE NEGÓCIO E MODELOS
+│   └── models/
+│       └── estacao.dart        ---> Modelo `Estacao` com lógica de conversão cm -> m,
+│                                    situação do rio (Normal, Alerta, Emergência, Inundação)
+│                                    e flags de transmissão atrasada (>2h/4h)
+│
+├── ui/                         ---> CAMADA DE APRESENTAÇÃO (INTERFACE DO USUÁRIO)
+│   ├── app_shell.dart          ---> Navbar flutuante inferior (4 abas) com animação Slide+Fade
+│   ├── home/                   ---> Tela Início (Dashboard com banner de sync e estação crítica)
+│   │   ├── home_screen.dart
+│   │   └── home_view_model.dart
+│   ├── estacoes/               ---> Tela de Lista Completa com filtros e busca
+│   │   ├── view_models/
+│   │   │   └── estacoes_view_model.dart
+│   │   └── widgets/
+│   │       ├── card_estacao.dart
+│   │       └── estacoes_screen.dart
+│   ├── detalhes/               ---> Tela Detalhes com gráfico real e tema dinâmico
+│   │   ├── detalhes_screen.dart
+│   │   └── detalhes_view_model.dart
+│   ├── mapa/                   ---> Tela de Mapa Interativo (OpenStreetMap via flutter_map)
+│   │   └── mapa_screen.dart
+│   ├── favoritas/              ---> Tela com a lista de estações salvas
+│   │   └── favoritas_screen.dart
+│   └── sobre/                  ---> Tela Sobre com critérios, disclaimer e botão de notificação
+│       └── sobre_screen.dart
+│
+└── main.dart                   ---> Ponto de entrada do app (Inicializa Firebase e Notificações)
+
+
+--------------------------------------------------------------------------------
+3. COMO OS DADOS SÃO CONSUMIDOS DA API (DEFESA CIVIL RS)
+--------------------------------------------------------------------------------
+- **Protocolo:** GraphQL sobre HTTP (usando a biblioteca `graphql_flutter`).
+- **Endpoint Oficial:** `https://redehidrometeorologica.defesacivil.rs.gov.br/graphql`
+- **Queries Utilizadas:**
+  1. `tags_data`: Retorna a lista completa de estações (`qualle_meteorologia`) com telemetria
+     atualizada (nível do rio, vazão, chuvas de 1h a 168h, coordenadas lat/long, alertas).
+  2. `historic`: Consulta realizada na Tela de Detalhes ao abrir ou trocar o período (24h, 48h, 7 dias).
+
+- **Tratamento de Dados em `estacao.dart`:**
+  - Conversão da cota do rio de centímetros para metros (`nivelAtualMetros`).
+  - Identificação de atraso de leitura: Se o timestamp for superior a 2 horas, ativa a flag `isAtrasado`.
+  - Classificação de Risco (`SituacaoRio`):
+    - *Inundação / Emergência:* Nível acima da cota de emergência/inundação ativa.
+    - *Alerta:* Próximo da cota crítica com chuva forte.
+    - *Atenção:* Nível elevado ou acúmulo expressivo de precipitação.
+    - *Normalidade:* Operação padrão dentro da cota de segurança.
+
+
+--------------------------------------------------------------------------------
+4. PERSISTÊNCIA DE DADOS NA NUVEM (FIREBASE FIRESTORE)
+--------------------------------------------------------------------------------
+- **Requisito Atendido:** "Todas devem guardar os dados na nuvem."
+- **Como Funciona sem Exigir Login (`FavoritosRepository.dart`):**
+  - Para evitar que o usuário precise criar conta/login em um app de emergência pública,
+    o sistema gera um identificador único de dispositivo (`device_unique_id`) na primeira execução.
+  - Ao favoritar uma estação, o ID é sincronizado com a nuvem no **Firebase Firestore**
+    na coleção `/favoritos/{device_id}`.
+  - **Sincronização Bidirecional:** Se o app é aberto, ele busca os favoritos no Firestore.
+    Se estiver offline, utiliza o cache local em `SharedPreferences` como fallback resiliente.
+
+
+--------------------------------------------------------------------------------
+5. COMO O MAPA INTERATIVO FOI CONSTRUÍDO (`flutter_map`)
+--------------------------------------------------------------------------------
+- Arquivo: `lib/ui/mapa/mapa_screen.dart`
+- **Biblioteca:** `flutter_map` + `latlong2`.
+- **Provedor de Tiles:** OpenStreetMap (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`).
+- **Recursos do Mapa:**
+  1. **Marcadores Personalizados:** Cada estação com latitude/longitude válidas recebe um
+     marcador circular colorido de acordo com a sua gravidade (Verde = Normal, Vermelho = Inundação).
+  2. **Filtros Rápidos no Topo:** Chips no topo do mapa para filtrar por "Todas", "Críticas", "Atenção" ou "Normal".
+  3. **Bottom Sheet ao Tocar:** Tocar em um marcador abre uma janela modal (*ModalBottomSheet*)
+     mostrando os dados da estação e botão direto para abrir a tela de Detalhes.
+
+
+--------------------------------------------------------------------------------
+6. GRÁFICO DE HISTÓRICO REAL (`fl_chart`)
+--------------------------------------------------------------------------------
+- Arquivos: `lib/ui/detalhes/detalhes_screen.dart` e `detalhes_view_model.dart`.
+- **Biblioteca:** `fl_chart` (`LineChart`).
+- **Funcionamento:**
+  - Ao selecionar um período (`24h`, `48h`, `7 dias`), o `DetalhesViewModel` faz a requisição
+    GraphQL `historic` na API da Defesa Civil RS.
+  - Os pontos do gráfico (`FlSpot`) são montados utilizando os acumulados temporais de precipitação e
+    níveis de cota históricos (`h001`, `h003`, `h006`, `h012`, `h024`, `h048`, `h168`).
+  - O gráfico adapta sua cor automaticamente ao estado de alerta da estação.
+
+
+--------------------------------------------------------------------------------
+7. SISTEMA DE NOTIFICAÇÕES LOCAIS (`flutter_local_notifications`)
+--------------------------------------------------------------------------------
+- Arquivo: `lib/data/services/notificacao_service.dart`
+- Permite enviar alertas de teste ao toque do usuário na Tela *Sobre*.
+- Configura canal de alta prioridade Android (`importance: Importance.max`, `priority: Priority.high`)
+  com som e vibração configurados para alertas críticos de enchente.
+
+
+--------------------------------------------------------------------------------
+8. TESTES AUTOMATIZADOS (`flutter test`)
+--------------------------------------------------------------------------------
+- O projeto possui 100% de aprovação na suíte de testes (`00:02 +7: All tests passed!`).
+- **Arquivos de Teste em `test/`:**
+  1. `test/models/estacao_test.dart`: Valida deserialização do modelo, conversão de cm para metros e flags de risco.
+  2. `test/view_models/estacoes_view_model_test.dart`: Valida lógica de filtros por município/bacia e ordenação multidirecional.
+  3. `test/widget_test.dart`: Valida renderização da interface e barra de navegação (`AppShell`).
+
+
+--------------------------------------------------------------------------------
+9. PRINCIPAIS BIBLIOTECAS UTILIZADAS (`pubspec.yaml`)
+--------------------------------------------------------------------------------
+- `graphql_flutter` (v5.3.0): Cliente GraphQL para integração com a Defesa Civil RS.
+- `firebase_core` & `cloud_firestore` (v7.2.0): Banco de dados NoSQL na nuvem do Google.
+- `flutter_map` (v8.3.2) & `latlong2`: Renderização de mapa com camadas OpenStreetMap.
+- `fl_chart` (v1.3.1): Biblioteca de gráficos vetoriais de alta performance.
+- `flutter_local_notifications` (v23.0.2): Gerenciamento de alertas no Android.
+- `shared_preferences` (v2.5.6): Persistência em memória/disco local para fallback offline.
+
+
+--------------------------------------------------------------------------------
+10. ROTEIRO RÁPIDO PARA A APRESENTAÇÃO AO PROFESSOR
+--------------------------------------------------------------------------------
+Caso o professor peça para demonstrar o app e explicar o código, sigam esta ordem:
+
+1. **Introdução:**
+   "Desenvolvemos a Opção 3 — App de Monitoramento Hidrometeorológico da Defesa Civil RS
+   em Flutter com arquitetura MVVM, consumindo os dados oficiais em tempo real via GraphQL."
+
+2. **Demonstração na UI (App Rodando):**
+   - **Início:** Mostrem o banner de sincronização e a contagem de estações em emergência/alerta.
+   - **Estações:** Mostrem a busca por nome e a ordenação direcional por nível do rio e chuva.
+   - **Detalhes:** Selecionem uma estação crítica (ex: vermelha/laranja) para mostrar a mudança
+     dinâmica de tema da tela e o gráfico interativo de 24h / 48h / 7 dias.
+   - **Mapa:** Mostrem a visualização das estações no mapa do RS e o clique no marcador.
+   - **Sobre:** Toquem no botão "Disparar Notificação de Teste" para mostrar a notificação no celular.
+
+3. **Explicação do Código (Se Perguntado):**
+   - **Persistência na Nuvem:** Mostrem `FavoritosRepository.dart` e expliquem que os favoritos
+     são salvos no **Firebase Firestore** vinculados ao identificador do dispositivo.
+   - **API:** Mostrem `defesa_civil_api_service.dart` e a query `tags_data`.
+   - **Testes:** Executem `flutter test` no terminal para mostrar que todos os 7 testes passam 100%.
+
+================================================================================

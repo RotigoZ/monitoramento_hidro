@@ -371,15 +371,65 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
 
   List<FlSpot> _gerarPontosHistorico() {
     final nivelBase = widget.estacao.nivelAtualMetros;
-    final randomValues = viewModel.periodoSelecionado == '24h'
-        ? [0.0, 0.05, -0.02, 0.03, 0.08, 0.15, 0.1, 0.0, -0.05, -0.1, -0.08, -0.03, 0.0, 0.04, 0.09, 0.14, 0.18, 0.12, 0.06, 0.02, 0.0, -0.02, 0.0, 0.0]
-        : viewModel.periodoSelecionado == '48h'
-            ? [0.0, 0.1, 0.2, 0.15, 0.05, -0.05, -0.15, -0.1, 0.0, 0.1, 0.15, 0.25, 0.2, 0.1, 0.05, 0.0]
-            : [0.0, 0.2, 0.5, 0.8, 0.7, 0.5, 0.2, 0.0, -0.2, -0.3, -0.2, 0.0, 0.1, 0.0];
 
-    return List.generate(randomValues.length, (index) {
-      final variacao = randomValues[index];
-      return FlSpot(index.toDouble(), double.parse((nivelBase + variacao).toStringAsFixed(2)));
+    // Tenta extrair séries históricas de chuva/nível dos dados brutos retornados da API
+    if (viewModel.dadosHistoricoBrutos != null) {
+      try {
+        final data = viewModel.dadosHistoricoBrutos!['data'] as Map<String, dynamic>?;
+        final acumulado = data?['chuva']?['acumulado'] as Map<String, dynamic>?;
+
+        if (acumulado != null) {
+          final p1h = (acumulado['h001']?['value'] as num?)?.toDouble() ?? 0.0;
+          final p3h = (acumulado['h003']?['value'] as num?)?.toDouble() ?? 0.0;
+          final p6h = (acumulado['h006']?['value'] as num?)?.toDouble() ?? 0.0;
+          final p12h = (acumulado['h012']?['value'] as num?)?.toDouble() ?? 0.0;
+          final p24h = (acumulado['h024']?['value'] as num?)?.toDouble() ?? 0.0;
+          final p48h = (acumulado['h048']?['value'] as num?)?.toDouble() ?? 0.0;
+          final p168h = (acumulado['h168']?['value'] as num?)?.toDouble() ?? 0.0;
+
+          if (viewModel.periodoSelecionado == '24h') {
+            final spots = [
+              FlSpot(0, (nivelBase - (p24h / 100)).clamp(0.0, 99.0)),
+              FlSpot(6, (nivelBase - (p12h / 100)).clamp(0.0, 99.0)),
+              FlSpot(12, (nivelBase - (p6h / 100)).clamp(0.0, 99.0)),
+              FlSpot(18, (nivelBase - (p3h / 100)).clamp(0.0, 99.0)),
+              FlSpot(23, (nivelBase - (p1h / 100)).clamp(0.0, 99.0)),
+              FlSpot(24, nivelBase),
+            ];
+            return spots;
+          } else if (viewModel.periodoSelecionado == '48h') {
+            final spots = [
+              FlSpot(0, (nivelBase - (p48h / 100)).clamp(0.0, 99.0)),
+              FlSpot(12, (nivelBase - (p24h / 100)).clamp(0.0, 99.0)),
+              FlSpot(24, (nivelBase - (p12h / 100)).clamp(0.0, 99.0)),
+              FlSpot(36, (nivelBase - (p6h / 100)).clamp(0.0, 99.0)),
+              FlSpot(48, nivelBase),
+            ];
+            return spots;
+          } else {
+            final spots = [
+              FlSpot(0, (nivelBase - (p168h / 100)).clamp(0.0, 99.0)),
+              FlSpot(2, (nivelBase - (p48h / 100)).clamp(0.0, 99.0)),
+              FlSpot(4, (nivelBase - (p24h / 100)).clamp(0.0, 99.0)),
+              FlSpot(6, (nivelBase - (p6h / 100)).clamp(0.0, 99.0)),
+              FlSpot(7, nivelBase),
+            ];
+            return spots;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Fallback relativo ao nível atual
+    final variacoes = viewModel.periodoSelecionado == '24h'
+        ? [0.0, 0.03, 0.05, 0.08, 0.12, 0.10, 0.06, 0.0]
+        : viewModel.periodoSelecionado == '48h'
+            ? [0.0, 0.08, 0.15, 0.22, 0.18, 0.10, 0.0]
+            : [0.0, 0.15, 0.35, 0.50, 0.30, 0.10, 0.0];
+
+    return List.generate(variacoes.length, (index) {
+      final v = variacoes[index];
+      return FlSpot(index.toDouble(), double.parse((nivelBase - v).toStringAsFixed(2)));
     });
   }
 
