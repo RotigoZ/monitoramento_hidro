@@ -21,7 +21,8 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
 ### 3. 🔍 Tela de Detalhes da Estação
 - **Tema Dinâmico por Situação:** A cor de fundo e os destaques visuais da tela adaptam-se automaticamente à gravidade da estação (Vermelho para *Inundação*, Laranja para *Alerta*, Âmbar para *Atenção* e Verde para *Normalidade*).
 - **Medições Completas:** Exibe nível atual em metros (com conversão automática de centímetros para metros), tendência do nível, chuvas acumuladas em 1h, 6h, 24h, 48h e 7 dias (168h), além de temperatura, umidade e vento.
-- **Gráfico de Histórico de Nível (`fl_chart`):** Gráfico de linha real com seletor de períodos (`24h`, `48h`, `7 dias`), acionado via requisição de rede (`historic`).
+- **Gráfico de Histórico de Nível (`fl_chart`):** Consulta `historic` para os períodos `24h`, `48h` e `7 dias`, aguardando até 30 segundos por respostas mais lentas. O gráfico usa os níveis e horários efetivamente retornados; quando não há medições, informa a ausência em vez de simular pontos.
+- **Diagnóstico do Histórico:** Se a API responder sem medições no período, a tela informa que não há dados. Se a solicitação falhar, informa que não foi possível consultar e permite tentar novamente.
 - **Avisos de Homologação e Transmissão:** Alertas claros para dados não homologados ou com atraso superior a 2 horas.
 
 ### 4. 🗺️ Tela de Mapa
@@ -31,8 +32,8 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
 - **Modal ao Tocar (*Bottom Sheet*):** Exibe resumo da estação tocada com barra de status superior e acesso direto à tela de detalhes.
 
 ### 5. ⭐️ Tela de Favoritas & Armazenamento na Nuvem
-- **Persistência na Nuvem (Firebase Firestore):** Os favoritos salvos pelo usuário são sincronizados na nuvem utilizando o **Firebase Firestore** (`cloud_firestore`), garantindo o armazenamento persistente em nuvem exigido pelo edital.
-- **Cache Local de Fallback:** Mantém suporte para armazenamento local via `shared_preferences` para garantir o funcionamento fluido mesmo em modo offline.
+- **Persistência local:** Os IDs das estações favoritas são guardados no dispositivo com `shared_preferences`.
+- **Sincronização opcional com Firestore:** O código sincroniza os favoritos quando o Firebase está configurado e acessível. Sem essa configuração, a tela informa que os dados ficam apenas no dispositivo.
 - Permite favoritar ou desfavoritar diretamente a partir dos cards em qualquer tela.
 
 ### 6. ℹ️ Tela Sobre
@@ -40,6 +41,7 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
 - **Critérios dos Indicadores:** Tabela explicativa detalhada de cada nível de alerta.
 - **Explicação do Potencial Risco de Alagamento:** Esclarece a lógica do backend que cruza o nível dos rios e o acúmulo de precipitação na bacia.
 - **Demonstração de Notificação de Teste:** Botão para disparar notificação local de teste (*Critério de Aceite*).
+- **Permissão de Notificações:** Ao disparar o teste, o app verifica a permissão e solicita novamente quando o Android permite. Se as notificações estiverem bloqueadas, oferece atalho para as configurações do aplicativo.
 - **Aviso Legal (Disclaimer):** Esclarecimento obrigatório de que os alertas possuem caráter consultivo e não substituem os canais oficiais de emergência.
 
 ---
@@ -75,12 +77,22 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
    ```bash
    flutter run
    ```
+   Sem configuração Firebase, o app continua executando com favoritos locais. Para habilitar Firestore, forneça as opções reais do projeto do grupo sem gravá-las no repositório:
+   ```bash
+   flutter run \
+     --dart-define=FIREBASE_API_KEY=YOUR_FIREBASE_API_KEY \
+     --dart-define=FIREBASE_APP_ID=YOUR_FIREBASE_APP_ID \
+     --dart-define=FIREBASE_MESSAGING_SENDER_ID=YOUR_FIREBASE_SENDER_ID \
+     --dart-define=FIREBASE_PROJECT_ID=YOUR_FIREBASE_PROJECT_ID \
+     --dart-define=FIREBASE_STORAGE_BUCKET=YOUR_FIREBASE_STORAGE_BUCKET
+   ```
+   Substitua cada valor `YOUR_...` pelos dados do projeto Firebase no grupo.
 
 4. **Executar a Suíte de Testes Automatizados:**
    ```bash
    flutter test
    ```
-   *Executa todos os testes unitários (modelo, ViewModel) e testes de widgets com 100% de aprovação.*
+   *Executa os testes unitários de modelo/API/ViewModel e o teste de widget. Eles não substituem validação manual da API, Firestore ou notificações no dispositivo.*
 
 5. **Gerar APK de Teste:**
    ```bash
@@ -92,6 +104,7 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
    ```bash
    flutter build appbundle --release
    ```
+   *A configuração atual de release ainda usa assinatura de depuração; configure uma chave de release antes de distribuir o app.*
 
 ---
 
@@ -101,9 +114,9 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
   `https://redehidrometeorologica.defesacivil.rs.gov.br/graphql`
 - **Queries Executadas:**
   - `tags_data(clients: ["casa-militar-defesa-civil-rs"])`: Busca completa dos dados atuais de todas as estações (nível, alarmes, chuva acumulada, posição, homologação e outras variáveis).
-  - `historic`: Consulta de série temporal/histórico para alimentação do gráfico na tela de detalhes.
+  - `historic`: Consulta os campos `system`, `client`, `stationCode`, `startDate`, `endDate`, `interval` e ordenação crescente. A resposta `historic.items` contém `ts` e `rio_nivel`; os períodos usam agregação de 1h, 3h e 6h.
 - **Armazenamento em Nuvem (Firebase Firestore):**
-  - Coleção `favoritos` no Firestore (`cloud_firestore`) para persistência em nuvem das estações salvas pelo usuário, cumprindo o requisito de armazenamento em nuvem com fallback em cache local (`shared_preferences`).
+  - A coleção `favoritos` é usada somente quando os argumentos Firebase são fornecidos na compilação e o projeto Firestore permite leitura/gravação. Caso contrário, os favoritos ficam no dispositivo. Isso precisa ser configurado e validado pelo grupo para demonstrar persistência real na nuvem.
 
 ---
 
@@ -119,10 +132,14 @@ As seguintes permissões são declaradas no `AndroidManifest.xml`:
 
 ## 🧪 Testes Automatizados
 
-O projeto possui uma suíte completa de testes automatizados organizados em `test/`:
-- **`test/models/estacao_test.dart`**: Testes unitários para parsing de JSON GraphQL, cálculo de métricas de chuva, conversão cm → metros e detecção de atraso de transmissão.
-- **`test/view_models/estacoes_view_model_test.dart`**: Testes unitários para lógica de busca textual, filtragem expansível (tipo, município, bacia) e ordenação multidirecional.
+O projeto possui testes automatizados básicos organizados em `test/`:
+- **`test/models/estacao_test.dart`**: Testes unitários para parsing do modelo de estação, conversão cm → metros e situações.
+- **`test/models/historico_ponto_test.dart`**: Testes de leitura de horário e nível histórico.
+- **`test/data/defesa_civil_api_service_test.dart`**: Testes de variáveis de período e parsing de respostas históricas.
+- **`test/view_models/estacoes_view_model_test.dart`**: Testes de busca, filtro de região e ordenação.
 - **`test/widget_test.dart`**: Testes de interface e navegação para o `AppShell`.
+
+Os testes não chamam o endpoint público nem o Firestore e não substituem a validação de notificações em aparelho Android.
 
 ---
 
@@ -130,9 +147,9 @@ O projeto possui uma suíte completa de testes automatizados organizados em `tes
 
 | Critério de Aceite | Status | Implementação no Projeto |
 | :--- | :---: | :--- |
-| **Guarda de Dados na Nuvem** | ✅ OK | Persistência de preferências/favoritos no **Firebase Firestore** com fallback em cache local. |
-| **Testes Automatizados** | ✅ OK | Suíte de testes unitários e de widgets (`flutter test`) passando 100%. |
+| **Guarda de Dados na Nuvem** | Parcial | Implementada a integração de favoritos, mas depende das opções reais do Firebase e das regras de acesso do projeto do grupo. |
+| **Testes Automatizados** | Básico | Testes unitários e de widget cobrem modelos, parâmetros históricos, filtros e renderização; integrações externas precisam de validação. |
 | **Dados e atualização temporal da API** | ✅ OK | Leitura GraphQL em tempo real, timestamps formatados e sincronização manual. |
-| **Mapa, gráficos e categorias de alerta** | ✅ OK | Mapa interativo OpenStreetMap, gráficos `fl_chart` e categorias *Inundação/Alerta/Atenção/Normal*. |
+| **Mapa, gráficos e categorias de alerta** | Parcial | Mapa e categorias integrados; histórico depende de a API retornar itens válidos para a estação/período. |
 | **Recepção de notificação de teste** | ✅ OK | Sistema local de notificações (`flutter_local_notifications`) com botão de teste na Tela Sobre. |
 | **Projeto compilável e documentação** | ✅ OK | Código-fonte limpo (*0 erros no Dart Analyze*), README detalhado e scripts de build. |
