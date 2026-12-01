@@ -90,5 +90,56 @@ void main() {
       expect(estacao.situacao, SituacaoRio.semLeitura);
       expect(estacao.nivelAtualMetros, 0.0);
     });
+
+    test('Classifica chuva pelos limiares de 24h e 48h', () {
+      Estacao criarEstacao(double chuva24h, double chuva48h) {
+        return Estacao.fromJson({
+          'data': {
+            'chuva': {
+              'acumulado': {
+                'h024': {'value': chuva24h},
+                'h048': {'value': chuva48h},
+              },
+            },
+          },
+        });
+      }
+
+      expect(criarEstacao(29.9, 49.9).situacaoChuva, SituacaoChuva.normal);
+      expect(criarEstacao(30, 0).situacaoChuva, SituacaoChuva.atencao);
+      expect(criarEstacao(0, 70).situacaoChuva, SituacaoChuva.alerta);
+      expect(criarEstacao(80, 100).situacaoChuva, SituacaoChuva.emergencia);
+    });
+
+    test('Exibe o maior nível de chuva atingido entre 24h e 48h', () {
+      final estacao = Estacao.fromJson({
+        'data': {
+          'chuva': {
+            'acumulado': {
+              'h024': {'value': 55},
+              'h048': {'value': 105},
+            },
+          },
+        },
+      });
+
+      expect(estacao.situacaoChuva, SituacaoChuva.emergencia);
+    });
+
+    test('Não classifica como normal quando faltam acumulados', () {
+      final estacaoSemDados = Estacao.fromJson({});
+      final estacaoComUmPeriodo = Estacao.fromJson({
+        'data': {
+          'chuva': {
+            'acumulado': {
+              'h024': {'value': 0},
+            },
+          },
+        },
+      });
+
+      expect(estacaoSemDados.situacaoChuva, SituacaoChuva.incompleta);
+      expect(estacaoComUmPeriodo.situacaoChuva, SituacaoChuva.incompleta);
+    });
   });
 }

@@ -318,6 +318,58 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
                   ),
                 const SizedBox(height: 16),
 
+                const Text(
+                  'Alerta por chuva acumulada',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                _buildSituacaoChuva(estacao),
+                const SizedBox(height: 8),
+                Card(
+                  elevation: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildLimiarChuva(
+                          'Normal',
+                          Colors.green,
+                          'Nenhum dos limiares de 24h ou 48h foi atingido',
+                        ),
+                        const SizedBox(height: 12),
+                        _buildLimiarChuva(
+                          'Atenção',
+                          Colors.amber,
+                          '24h ≥ 30 mm · 48h ≥ 50 mm · 72h ≥ 60 mm',
+                        ),
+                        const SizedBox(height: 12),
+                        _buildLimiarChuva(
+                          'Alerta',
+                          Colors.deepOrange,
+                          '24h ≥ 50 mm · 48h ≥ 70 mm · 72h ≥ 90 mm',
+                        ),
+                        const SizedBox(height: 12),
+                        _buildLimiarChuva(
+                          'Emergência',
+                          Colors.red.shade400,
+                          '24h ≥ 80 mm · 48h ≥ 100 mm · 72h ≥ 120 mm',
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'O maior nível atingido entre os critérios '
+                          'avaliados é exibido.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF858f9c),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
                 // 4. Outras Medidas
                 if (estacao.temperatura != null ||
                     estacao.umidade != null ||
@@ -442,6 +494,91 @@ class _DetalhesScreenState extends State<DetalhesScreen> {
       ],
     );
   }
+
+  Widget _buildLimiarChuva(String nivel, Color cor, String criterio) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          nivel,
+          style: TextStyle(fontWeight: FontWeight.bold, color: cor),
+        ),
+        const SizedBox(height: 4),
+        Text(criterio, style: const TextStyle(fontSize: 13)),
+      ],
+    );
+  }
+
+  Widget _buildSituacaoChuva(Estacao estacao) {
+    final situacao = estacao.situacaoChuva;
+    final (texto, cor) = switch (situacao) {
+      SituacaoChuva.normal => ('Normal — nos períodos avaliados', Colors.green),
+      SituacaoChuva.atencao => ('Atenção', Colors.amber),
+      SituacaoChuva.alerta => ('Alerta', Colors.deepOrange),
+      SituacaoChuva.emergencia => ('Emergência', Colors.red),
+      SituacaoChuva.incompleta => ('Dados insuficientes', Colors.grey),
+    };
+
+    final criteriosAtingidos = <String>[];
+    if (situacao != SituacaoChuva.normal &&
+        situacao != SituacaoChuva.incompleta) {
+      final (limiar24h, limiar48h) = switch (situacao) {
+        SituacaoChuva.atencao => (30.0, 50.0),
+        SituacaoChuva.alerta => (50.0, 70.0),
+        SituacaoChuva.emergencia => (80.0, 100.0),
+        _ => (double.infinity, double.infinity),
+      };
+      if (estacao.chuva24hDisponivel && estacao.chuva24hMm >= limiar24h) {
+        criteriosAtingidos.add(
+          '24h: ${_formatarChuva(estacao.chuva24hMm)} mm '
+          '(limiar ${_formatarChuva(limiar24h)} mm)',
+        );
+      }
+      if (estacao.chuva48hDisponivel && estacao.chuva48hMm >= limiar48h) {
+        criteriosAtingidos.add(
+          '48h: ${_formatarChuva(estacao.chuva48hMm)} mm '
+          '(limiar ${_formatarChuva(limiar48h)} mm)',
+        );
+      }
+    }
+
+    final detalhe = situacao == SituacaoChuva.normal
+        ? 'Nenhum limiar foi atingido em 24h ou 48h.'
+        : situacao == SituacaoChuva.incompleta
+        ? 'Não há dados suficientes de 24h e 48h para classificar.'
+        : criteriosAtingidos.join(' · ');
+
+    return Card(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              texto,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: cor,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(detalhe),
+            const SizedBox(height: 8),
+            const Text(
+              'Calculado com os dados disponíveis de 24h e 48h. O acumulado '
+              'de 72h não é fornecido pela API e não foi considerado.',
+              style: TextStyle(fontSize: 12, color: Color(0xFF858f9c)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatarChuva(double valor) =>
+      valor.toStringAsFixed(1).replaceAll('.', ',');
 
   Widget _buildMedidaItem(
     IconData icon,

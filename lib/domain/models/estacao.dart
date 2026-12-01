@@ -1,5 +1,7 @@
 enum SituacaoRio { normal, atencao, alerta, inundacao, semLeitura }
 
+enum SituacaoChuva { normal, atencao, alerta, emergencia, incompleta }
+
 class Estacao {
   final String id;
   final String nome;
@@ -14,6 +16,8 @@ class Estacao {
   final double chuva24hMm;
   final double chuva48hMm;
   final double chuva7DiasMm;
+  final bool chuva24hDisponivel;
+  final bool chuva48hDisponivel;
   final double? temperatura;
   final double? umidade;
   final double? ventoVelocidade;
@@ -40,6 +44,8 @@ class Estacao {
     required this.chuva24hMm,
     required this.chuva48hMm,
     required this.chuva7DiasMm,
+    this.chuva24hDisponivel = true,
+    this.chuva48hDisponivel = true,
     this.temperatura,
     this.umidade,
     this.ventoVelocidade,
@@ -52,6 +58,45 @@ class Estacao {
     required this.isAtrasado,
     required this.situacao,
   });
+
+  SituacaoChuva get situacaoChuva {
+    var encontrouMedicao = false;
+    var maiorNivel = SituacaoChuva.normal;
+
+    void considerar(double valor, bool disponivel, bool is24h) {
+      if (!disponivel) return;
+      encontrouMedicao = true;
+
+      final nivel = is24h
+          ? _classificarAcumulado24h(valor)
+          : _classificarAcumulado48h(valor);
+      if (nivel.index > maiorNivel.index) maiorNivel = nivel;
+    }
+
+    considerar(chuva24hMm, chuva24hDisponivel, true);
+    considerar(chuva48hMm, chuva48hDisponivel, false);
+
+    if (!encontrouMedicao ||
+        (!chuva24hDisponivel && maiorNivel == SituacaoChuva.normal) ||
+        (!chuva48hDisponivel && maiorNivel == SituacaoChuva.normal)) {
+      return SituacaoChuva.incompleta;
+    }
+    return maiorNivel;
+  }
+
+  static SituacaoChuva _classificarAcumulado24h(double valor) {
+    if (valor >= 80) return SituacaoChuva.emergencia;
+    if (valor >= 50) return SituacaoChuva.alerta;
+    if (valor >= 30) return SituacaoChuva.atencao;
+    return SituacaoChuva.normal;
+  }
+
+  static SituacaoChuva _classificarAcumulado48h(double valor) {
+    if (valor >= 100) return SituacaoChuva.emergencia;
+    if (valor >= 70) return SituacaoChuva.alerta;
+    if (valor >= 50) return SituacaoChuva.atencao;
+    return SituacaoChuva.normal;
+  }
 
   static double? _parseDouble(dynamic value) {
     if (value == null) return null;
@@ -125,11 +170,11 @@ class Estacao {
 
     final acumulado =
         json['data']?['chuva']?['acumulado'] as Map<String, dynamic>?;
-    final chuva1h = _parseDouble(acumulado?['h001']?['value']) ?? 0.0;
-    final chuva6h = _parseDouble(acumulado?['h006']?['value']) ?? 0.0;
-    final chuva24h = _parseDouble(acumulado?['h024']?['value']) ?? 0.0;
-    final chuva48h = _parseDouble(acumulado?['h048']?['value']) ?? 0.0;
-    final chuva7Dias = _parseDouble(acumulado?['h168']?['value']) ?? 0.0;
+    final chuva1h = _parseDouble(acumulado?['h001']?['value']);
+    final chuva6h = _parseDouble(acumulado?['h006']?['value']);
+    final chuva24h = _parseDouble(acumulado?['h024']?['value']);
+    final chuva48h = _parseDouble(acumulado?['h048']?['value']);
+    final chuva7Dias = _parseDouble(acumulado?['h168']?['value']);
 
     // Outras medidas
     final temperatura = _parseDouble(
@@ -196,11 +241,13 @@ class Estacao {
       tipo: tipo,
       nivelAtualMetros: nivel,
       tendenciaNivel: tendenciaNivel,
-      chuva1hMm: chuva1h,
-      chuva6hMm: chuva6h,
-      chuva24hMm: chuva24h,
-      chuva48hMm: chuva48h,
-      chuva7DiasMm: chuva7Dias,
+      chuva1hMm: chuva1h ?? 0.0,
+      chuva6hMm: chuva6h ?? 0.0,
+      chuva24hMm: chuva24h ?? 0.0,
+      chuva48hMm: chuva48h ?? 0.0,
+      chuva7DiasMm: chuva7Dias ?? 0.0,
+      chuva24hDisponivel: chuva24h != null,
+      chuva48hDisponivel: chuva48h != null,
       temperatura: temperatura,
       umidade: umidade,
       ventoVelocidade: ventoVelocidade,

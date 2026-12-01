@@ -16,6 +16,7 @@ Aplicativo Android desenvolvido em Flutter para consultar níveis de rios, chuva
 
 ### Detalhes da estação
 - Mostra nível, tendência, acumulados de chuva, temperatura, umidade, vento e horário da leitura quando disponíveis.
+- Calcula e mostra o nível de chuva (normal, atenção, alerta ou emergência) comparando os acumulados de 24h e 48h com os limiares da atividade; o maior nível atingido entre esses períodos prevalece. O acumulado de 72h não é fornecido pela consulta da API e, portanto, não entra no cálculo. A classificação de chuva é separada do alerta de inundação do rio, cujo status é informado pela API.
 - O gráfico consulta a API para os períodos de 24 horas, 48 horas e 7 dias. Ele apresenta as medições recebidas; não cria pontos simulados.
 - Se não houver medições no período, a tela informa isso. Em caso de falha na consulta, é possível tentar novamente. A API pode limitar temporariamente o número de requisições.
 - Indica dados não homologados e leituras com mais de duas horas de atraso.
@@ -146,7 +147,7 @@ flutter test
 ```
 
 Os testes ficam em `test/` e cobrem:
-- **`test/models/estacao_test.dart`**: conversão de JSON da estação, conversão de nível de centímetros para metros, arredondamento da tendência e valores ausentes.
+- **`test/models/estacao_test.dart`**: conversão de JSON da estação, conversão de nível de centímetros para metros, arredondamento da tendência, classificação de chuva pelos acumulados de 24h e 48h e valores ausentes.
 - **`test/models/historico_ponto_test.dart`**: leitura e validação de horário e nível de uma medição histórica.
 - **`test/data/defesa_civil_api_service_test.dart`**: construção das datas/intervalos dos períodos, ordenação e parsing de respostas com medições, vazias ou inválidas.
 - **`test/view_models/estacoes_view_model_test.dart`**: busca textual, filtro por região e ordenação das estações, usando um repositório simulado.
