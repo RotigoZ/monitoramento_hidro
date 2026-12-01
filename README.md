@@ -1,79 +1,61 @@
-# 🌊 Monitoramento Hidro RS — Aplicativo de Monitoramento Hidrometeorológico e Risco de Enchentes
+# Monitoramento Hidro RS
 
-Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real dos níveis de rios, precipitações e riscos de enchentes no Estado do Rio Grande do Sul, consumindo os dados oficiais da Casa Militar e Defesa Civil do RS.
-
----
-
-## 📱 Funcionalidades e Telas do Aplicativo
-
-### 1. 🏠 Tela Início (Dashboard)
-- **Banner de Sincronização Interativo:** Exibe a data/hora da última sincronização dos dados e permite clicar para atualizar em tempo real com animação de rotação e avisos (*SnackBar*).
-- **Cards do Resumo Geral:** Grid com contadores por nível de gravidade (*Inundação*, *Alerta*, *Atenção* e *Normalidade*), destacados com bordas e ícones específicos.
-- **Listagem Prioritária:** Exibe apenas as estações em situação de atenção ou pior, ordenadas por severidade.
-- **Pull-to-Refresh:** Puxe para baixo para atualizar as informações instantaneamente.
-
-### 2. 📋 Tela Estações
-- **Busca Avançada:** Busca textual no nome das estações (ignorando caixa alta e espaços).
-- **Filtros por Região, Município e Tipo:** Seletores suspensos (*Dropdowns*) com formatação limpa de títulos (*Title Case*) e ícones temáticos.
-- **Ordenação Multi-critério Direcional:** Ordene simultaneamente por **Nome**, **Gravidade**, **Nível do Rio** ou **Chuva**, alternando a direção com setas (`↑` e `↓`).
-- **Cards de Estação:** Exibem o nível atual, chuva das últimas 24h, barra de status na borda esquerda, ícone rápido para favoritar e badges indicativos para risco de alagamento ou transmissão atrasada.
-
-### 3. 🔍 Tela de Detalhes da Estação
-- **Tema Dinâmico por Situação:** A cor de fundo e os destaques visuais da tela adaptam-se automaticamente à gravidade da estação (Vermelho para *Inundação*, Laranja para *Alerta*, Âmbar para *Atenção* e Verde para *Normalidade*).
-- **Medições Completas:** Exibe nível atual em metros (com conversão automática de centímetros para metros), tendência do nível, chuvas acumuladas em 1h, 6h, 24h, 48h e 7 dias (168h), além de temperatura, umidade e vento.
-- **Gráfico de Histórico de Nível (`fl_chart`):** Consulta `historic` para os períodos `24h`, `48h` e `7 dias`, aguardando até 30 segundos por respostas mais lentas. O gráfico usa os níveis e horários efetivamente retornados; quando não há medições, informa a ausência em vez de simular pontos.
-- **Diagnóstico do Histórico:** Se a API responder sem medições no período, a tela informa que não há dados. Se a solicitação falhar, informa que não foi possível consultar e permite tentar novamente.
-- **Avisos de Homologação e Transmissão:** Alertas claros para dados não homologados ou com atraso superior a 2 horas.
-
-### 4. 🗺️ Tela de Mapa
-- **Mapa Interativo (`flutter_map`):** Visualização geográfica real das estações sobre mapas da OpenStreetMap centralizados no Rio Grande do Sul.
-- **Marcadores por Status:** Pontos coloridos pela situação com ícones indicativos. Estações sem coordenadas são filtradas automaticamente.
-- **Chips de Filtro Rápido no Mapa:** Permite filtrar instantaneamente entre *Todas*, *Críticas*, *Atenção* e *Normalidade*.
-- **Modal ao Tocar (*Bottom Sheet*):** Exibe resumo da estação tocada com barra de status superior e acesso direto à tela de detalhes.
-
-### 5. ⭐️ Tela de Favoritas & Armazenamento na Nuvem
-- **Persistência local:** Os IDs das estações favoritas são guardados no dispositivo com `shared_preferences`.
-- **Sincronização opcional com Firestore:** O código sincroniza os favoritos quando o Firebase está configurado e acessível. Sem essa configuração, a tela informa que os dados ficam apenas no dispositivo.
-- Permite favoritar ou desfavoritar diretamente a partir dos cards em qualquer tela.
-
-### 6. ℹ️ Tela Sobre
-- **Informações do App & Fontes:** Apresentação e especificação da API oficial da Defesa Civil RS.
-- **Critérios dos Indicadores:** Tabela explicativa detalhada de cada nível de alerta.
-- **Explicação do Potencial Risco de Alagamento:** Esclarece a lógica do backend que cruza o nível dos rios e o acúmulo de precipitação na bacia.
-- **Demonstração de Notificação de Teste:** Botão para disparar notificação local de teste (*Critério de Aceite*).
-- **Permissão de Notificações:** Ao disparar o teste, o app verifica a permissão e solicita novamente quando o Android permite. Se as notificações estiverem bloqueadas, oferece atalho para as configurações do aplicativo.
-- **Aviso Legal (Disclaimer):** Esclarecimento obrigatório de que os alertas possuem caráter consultivo e não substituem os canais oficiais de emergência.
+Aplicativo Android desenvolvido em Flutter para consultar níveis de rios, chuva e informações das estações hidrometeorológicas do Rio Grande do Sul. Os dados atuais e históricos são obtidos da API GraphQL da Casa Militar e Defesa Civil do RS.
 
 ---
 
-## 🧩 Navegação e Design
-- **AppShell com Navbar Flutuante:** Barra de navegação inferior flutuante com cantos arredondados, sem rótulos e com ícones centralizados.
-- **Transição Direcional Suave:** Transições direcionais deslizantes (*Slide & Fade*) entre as abas.
-- **AppBars Arredondadas:** Barras superiores transparentes/arredondadas em todas as telas.
+## Funcionalidades
+
+### Início
+- Resume as estações por situação e lista as que estão em atenção ou em uma categoria mais grave.
+- Permite atualizar os dados manualmente e mostra o horário informado pela API.
+
+### Estações
+- Permite buscar por nome, filtrar por região, município e tipo e ordenar por nome, situação, nível ou chuva.
+- Os cartões mostram medições atuais, situação, risco informado pela API e atraso de transmissão quando identificado.
+
+### Detalhes da estação
+- Mostra nível, tendência, acumulados de chuva, temperatura, umidade, vento e horário da leitura quando disponíveis.
+- O gráfico consulta a API para os períodos de 24 horas, 48 horas e 7 dias. Ele apresenta as medições recebidas; não cria pontos simulados.
+- Se não houver medições no período, a tela informa isso. Em caso de falha na consulta, é possível tentar novamente. A API pode limitar temporariamente o número de requisições.
+- Indica dados não homologados e leituras com mais de duas horas de atraso.
+
+### Mapa
+- Mostra estações georreferenciadas em um mapa baseado em OpenStreetMap, com marcadores coloridos pela situação.
+- Permite filtrar os marcadores e abrir os detalhes da estação.
+
+### Favoritas
+- Salva os códigos das estações no dispositivo usando `shared_preferences`.
+- Quando configurado, também sincroniza esses códigos com o Firebase Firestore. A persistência na nuvem é por instalação do app, sem contas de usuário.
+
+### Sobre e notificação de teste
+- Apresenta a fonte dos dados, os indicadores e o aviso de que o app não substitui comunicados oficiais.
+- O botão de teste dispara uma notificação local. O app verifica a permissão do Android e oferece abrir as configurações se ela estiver desativada. Isso não é um sistema de alertas automáticos.
+
+As telas principais são acessadas pela navegação inferior.
 
 ---
 
-## 🛠️ Instruções de Configuração e Compilação
+## Configuração e compilação
 
 ### Pré-requisitos
-- Flutter SDK `>= 3.13.5`
-- Dart SDK `>= 3.1.0`
-- Android SDK com suporte para compileSdk 34+
+- Flutter SDK compatível com Dart `>= 3.13.5`
+- Android SDK com `compileSdk` 37
 
-### Passos para Executar o Projeto
+### Executar o projeto
 
-1. **Clonar o Repositório:**
+1. Clone o repositório:
    ```bash
    git clone https://github.com/RotigoZ/monitoramento_hidro.git
    cd monitoramento_hidro
    ```
 
-2. **Obter as Dependências:**
+2. Baixe as dependências:
    ```bash
    flutter pub get
    ```
 
-3. **Executar em Emulador ou Dispositivo Conectado:**
+3. Execute em um emulador ou dispositivo conectado:
    ```bash
    flutter run
    ```
@@ -88,7 +70,7 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
    ```
    Substitua cada valor `YOUR_...` pelos dados do projeto Firebase no grupo.
 
-4. **Executar a Suíte de Testes Automatizados:**
+4. Execute os testes automatizados:
    ```bash
    flutter test
    ```
@@ -101,45 +83,52 @@ Aplicativo mobile em Flutter desenvolvido para o acompanhamento em tempo real do
    dart analyze
    ```
 
-5. **Gerar APK de Teste:**
+5. Gere uma APK para instalar manualmente:
    ```bash
-   flutter build apk --debug \
+   flutter build apk --release \
      --dart-define=FIREBASE_API_KEY=YOUR_FIREBASE_API_KEY \
      --dart-define=FIREBASE_APP_ID=YOUR_FIREBASE_APP_ID \
      --dart-define=FIREBASE_MESSAGING_SENDER_ID=YOUR_FIREBASE_SENDER_ID \
      --dart-define=FIREBASE_PROJECT_ID=YOUR_FIREBASE_PROJECT_ID \
      --dart-define=FIREBASE_STORAGE_BUCKET=YOUR_FIREBASE_STORAGE_BUCKET
    ```
-   Use os mesmos valores do passo 3. Sem os `--dart-define`, a APK funciona, mas salva favoritos apenas localmente. O arquivo fica em `build/app/outputs/flutter-apk/app-debug.apk`.
+   Use os mesmos valores do passo 3. Sem os `--dart-define`, a APK funciona, mas salva favoritos apenas localmente. O arquivo fica em `build/app/outputs/flutter-apk/app-release.apk`.
 
    A APK já compilada e compartilhada pelo grupo **não precisa de configuração no aparelho do professor**: ela já contém as opções Firebase usadas durante a compilação. Se o Firestore do grupo continuar ativo e suas regras permitirem acesso, essa APK grava no projeto do grupo. Quem clonar o repositório e gerar outra APK precisará fornecer opções Firebase próprias ou as do grupo.
 
-6. **Gerar AAB (Android App Bundle para Play Store):**
+   A configuração atual assina a variante release com a chave de depuração do Android. Ela serve para teste e instalação manual, mas não para publicação na Play Store.
+
+6. Para gerar um Android App Bundle (AAB) com a configuração Firebase:
    ```bash
-   flutter build appbundle --release
+   flutter build appbundle --release \
+     --dart-define=FIREBASE_API_KEY=YOUR_FIREBASE_API_KEY \
+     --dart-define=FIREBASE_APP_ID=YOUR_FIREBASE_APP_ID \
+     --dart-define=FIREBASE_MESSAGING_SENDER_ID=YOUR_FIREBASE_SENDER_ID \
+     --dart-define=FIREBASE_PROJECT_ID=YOUR_FIREBASE_PROJECT_ID \
+     --dart-define=FIREBASE_STORAGE_BUCKET=YOUR_FIREBASE_STORAGE_BUCKET
    ```
-   *A configuração atual de release ainda usa assinatura de depuração; configure uma chave de release antes de distribuir o app.*
+   Para publicar na Play Store, configure uma chave de assinatura de release e proteja-a fora do repositório.
 
 ---
 
-## 🌐 Endpoints, Serviços e Nuvem
+## API e armazenamento
 
-- **GraphQL Endpoint (Defesa Civil RS):**
+- Endpoint GraphQL da Defesa Civil RS:
   `https://redehidrometeorologica.defesacivil.rs.gov.br/graphql`
-- **Queries Executadas:**
-  - `tags_data(clients: ["casa-militar-defesa-civil-rs"])`: Busca completa dos dados atuais de todas as estações (nível, alarmes, chuva acumulada, posição, homologação e outras variáveis).
-  - `historic`: Consulta os campos `system`, `client`, `stationCode`, `startDate`, `endDate`, `interval` e ordenação crescente. A resposta `historic.items` contém `ts` e `rio_nivel`; os períodos usam agregação de 1h, 3h e 6h.
-- **Armazenamento em Nuvem (Firebase Firestore):**
+- Consultas usadas:
+  - `tags_data(clients: ["casa-militar-defesa-civil-rs"])` retorna as medições atuais, alarmes, posição, homologação e outros campos das estações.
+  - `historic` recebe estação, datas e intervalo. A resposta `historic.items` contém horário (`ts`) e nível (`rio_nivel`). Os períodos usam agregações de 1h, 3h e 6h. A API pode limitar temporariamente as requisições.
+- Firebase Firestore:
   - **O que é persistido:** somente os códigos/IDs das estações favoritas e a data/hora da última sincronização; os dados hidrometeorológicos continuam vindo da API da Defesa Civil.
   - **Estrutura:** coleção `favoritos`; cada documento representa a instalação/dispositivo, com campos `estacoes` (array de códigos, por exemplo `["DCRS-00079"]`) e `ultima_sincronizacao` (timestamp do Firestore). O identificador do documento é gerado e guardado localmente pelo app.
   - **Persistência local e sincronização:** o app mantém os IDs também em `shared_preferences`. Com Firebase inicializado, tenta ler/gravar o documento do dispositivo no Firestore; sem Firebase ou em caso de falha de nuvem, os favoritos continuam disponíveis localmente. O identificador é por instalação, não é uma conta de usuário nem sincroniza automaticamente entre dispositivos.
   - **Instalar uma APK pronta:** não é necessário baixar nem configurar `google-services.json` no celular. As opções Firebase são incluídas na APK no momento da compilação. A APK compartilhada pelo grupo aponta para o projeto Firebase do grupo, desde que esse projeto e suas regras continuem ativos.
-  - **Compilar o código-fonte:** o arquivo `google-services.json` não é necessário para este fluxo do app. As opções são recebidas por `--dart-define`. Para usar um projeto próprio, crie o projeto e o Firestore no Firebase Console, registre um app Android com o ID `br.gov.rs.defesacivil.monitoramento_hidro` e copie localmente os valores equivalentes aos campos do JSON para os argumentos do comando. O arquivo JSON e credenciais de configuração não devem ser adicionados ao Git. Não publique os valores dos argumentos em documentação, capturas de tela ou canais públicos.
+  - **Compilar o código-fonte:** o arquivo `google-services.json` não é necessário para este fluxo do app; as opções são recebidas por `--dart-define`. Para usar um projeto próprio, crie o projeto e o Firestore no Firebase Console e registre um app Android com o ID `br.gov.rs.defesacivil.monitoramento_hidro`. Os valores vêm do JSON do Firebase: `FIREBASE_API_KEY` corresponde a `client[0].api_key[0].current_key`; `FIREBASE_APP_ID` a `client[0].client_info.mobilesdk_app_id`; `FIREBASE_MESSAGING_SENDER_ID` a `project_info.project_number`; `FIREBASE_PROJECT_ID` a `project_info.project_id`; e `FIREBASE_STORAGE_BUCKET` a `project_info.storage_bucket`. Não adicione o arquivo JSON ao Git nem publique valores de configuração em documentação, capturas ou canais públicos.
   - **Regras e demonstração:** a base do grupo foi criada em modo de teste para validar a demonstração. Esse modo é temporário e permite acesso amplo enquanto as regras de teste estiverem ativas; não é adequado para dados pessoais ou uso público. Para produção, seria necessário implementar autenticação e regras que restrinjam a leitura e a gravação. Uma chave de API Firebase embutida no app não substitui essas regras de segurança.
 
 ---
 
-## 🔑 Permissões do Dispositivo (Android)
+## Permissões do Android
 
 As seguintes permissões são declaradas no `AndroidManifest.xml`:
 
@@ -149,7 +138,7 @@ As seguintes permissões são declaradas no `AndroidManifest.xml`:
 
 ---
 
-## 🧪 Testes Automatizados
+## Testes automatizados
 
 Para executar todos os testes a partir da raiz do projeto:
 ```bash
